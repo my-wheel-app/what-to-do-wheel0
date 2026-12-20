@@ -431,26 +431,14 @@
           </div>
         </div>
 
-        <div id="modalMapWrapper" class="grid grid-cols-2 gap-2.5 mb-3">
+        <div id="modalMapWrapper" class="grid grid-cols-2 gap-2.5">
           <a id="modalMapLink" href="#" target="_blank" rel="noopener noreferrer"
-            class="py-3 px-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
-            <span>🧭</span>
-            <span>搜我附近店家</span>
-          </a>
-          <button type="button" onclick="previewChosenOnEmbedMap()"
-            class="py-3 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            class="py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
             <span>🗺️</span>
-            <span>在頁面地圖查看</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
-          <button onclick="closeResultModal()" 
-            class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md shadow-emerald-500/20 transition active:scale-95">
-            👍 就決定是這個！
-          </button>
+            <span>前往地圖</span>
+          </a>
           <button id="modalRespinBtn" onclick="respinFromModal()" 
-            class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm transition active:scale-95">
+            class="py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm transition active:scale-95">
             🔄 再轉一次
           </button>
         </div>
@@ -730,26 +718,37 @@
       { id: "s24", category: "shopping", subCategory: "3C/生活家居賣場", name: "小北百貨 / 特力屋", cost: 0, duration: 45, distance: "near", mapQuery: "特力屋 中和", actionTip: "找居家收納神器與五金小物，實用度破表。" },
 
       // ==================== 【4. 休閒娛樂】 ====================
-      { id: "e5", category: "entertainment", subCategory: "騎單車/運動", name: "附近河濱／運動中心動一動", cost: 50, duration: 60, distance: "near", mapQuery: "國民運動中心", actionTip: "去附近運動中心游泳、打羽球，或租 YouBike 騎乘 30 分鐘。" },
-      { id: "e6", category: "entertainment", subCategory: "看展覽/市集", name: "附近藝文展覽／週末市集", cost: 0, duration: 90, distance: "all", mapQuery: "藝文特區 展覽", actionTip: "逛逛免費快閃店、週末文創市集與街拍散步。" },
-      { id: "e7", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "追一集新番動畫或喜劇脫口秀", cost: 0, duration: 30, distance: "home", actionTip: "打開串流平台點開評分最高的一集動畫或喜劇精華，大笑放鬆 25 分鐘。" },
-      { id: "e8", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "戴耳機聽完一張完整音樂專輯", cost: 0, duration: 45, distance: "home", actionTip: "選一張一直想聽但沒從頭聽完的專輯，關掉通知按照曲目順序聆聽。" },
-      { id: "e9", category: "entertainment", subCategory: "看電影/追劇", name: "在家重溫一部經典神作電影", cost: 0, duration: 120, distance: "home", actionTip: "泡杯熱飲、關暗燈光，好好享受一部自己最喜歡的電影。" },
-      { id: "e10", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "保齡球館／撞球館／飛鏢機", cost: 200, duration: 90, distance: "all", mapQuery: "保齡球館 撞球", actionTip: "揪朋友比一場友誼賽，活動筋骨又超嗨！" },
-      { id: "e11", category: "entertainment", subCategory: "騎單車/運動", name: "爬附近親山步道／看夜景", cost: 0, duration: 90, distance: "all", mapQuery: "親山步道 觀景台", actionTip: "稍微流點汗登高望遠，心情瞬間開闊起來。" },
-      { id: "e12", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "電話亭 KTV／網咖包廂放鬆", cost: 180, duration: 60, distance: "near", mapQuery: "電話亭KTV 網咖", actionTip: "一個人也能盡情高歌幾首或打幾場遊戲。" },
-      { id: "e13", category: "entertainment", subCategory: "公園散步/野餐", name: "四號公園（八二三紀念公園）", cost: 0, duration: 60, distance: "near", mapQuery: "四號公園 中和", actionTip: "雙和最大綠地公園，大草皮散步、看狗、吹風超愜意！" },
-      { id: "e14", category: "entertainment", subCategory: "公園散步/野餐", name: "華中河濱公園／綠寶石綠地", cost: 0, duration: 60, distance: "near", mapQuery: "華中河濱公園", actionTip: "沿著水岸看夕陽與橋景，散步放空完全免費。" },
-      { id: "e15", category: "entertainment", subCategory: "公園散步/野餐", name: "烘爐地南山福德宮看百萬夜景", cost: 0, duration: 90, distance: "all", mapQuery: "烘爐地南山福德宮", actionTip: "中和超經典夜景聖地，俯瞰整個大台北盆地燈海！" },
-      { id: "e16", category: "entertainment", subCategory: "看電影/追劇", name: "威秀影城 (環球中和/板橋)", cost: 320, duration: 150, distance: "near", mapQuery: "威秀影城 中和環球", actionTip: "買桶爆米花看場最新上映的院線大片！" },
-      { id: "e17", category: "entertainment", subCategory: "看電影/追劇", name: "秀泰影城 / 喜樂時代影城", cost: 300, duration: 150, distance: "all", mapQuery: "秀泰影城", actionTip: "座位舒適音響震撼，一個人看電影也超享受。" },
-      { id: "e18", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "附近桌遊店／劇本殺", cost: 250, duration: 120, distance: "all", mapQuery: "桌遊店 中和 永和", actionTip: "店員會親切教學規則，數百款派對桌遊任你玩。" },
-      { id: "e19", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "密室逃脫實境解謎", cost: 450, duration: 90, distance: "all", mapQuery: "密室逃脫 新北 台北", actionTip: "體驗機關與劇情謎題，刺激又超有成就感！" },
-      { id: "e20", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "湯姆熊歡樂世界 / 親子遊樂場", cost: 150, duration: 45, distance: "near", mapQuery: "湯姆熊 中和", actionTip: "換代幣挑戰投籃機、賽車或音樂機台，簡單直接超紓壓。" },
-      { id: "e21", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "星聚點 / 錢櫃 / 好樂迪 KTV", cost: 350, duration: 180, distance: "all", mapQuery: "好樂迪 錢櫃 雙和", actionTip: "大聲歡唱把壓力通通吼出來！" },
-      { id: "e22", category: "entertainment", subCategory: "看展覽/市集", name: "華山1914 / 松山文創園區", cost: 0, duration: 120, distance: "all", mapQuery: "華山1914文創園區", actionTip: "免費快閃店、週末文創市集與紅磚倉庫街拍。" },
-      { id: "e23", category: "entertainment", subCategory: "看展覽/市集", name: "臺灣圖書館（四號公園內）", cost: 0, duration: 90, distance: "near", mapQuery: "國立臺灣圖書館", actionTip: "冷氣超涼、藏書超豐富，安靜閱讀與看特展的好去處。" },
-      { id: "e24", category: "entertainment", subCategory: "騎單車/運動", name: "中和國民運動中心（羽球/游泳）", cost: 110, duration: 90, distance: "near", mapQuery: "中和國民運動中心", actionTip: "設備新穎又平價，流汗完通體舒暢！" }
+      // --- 看電影 ---
+      { id: "e_mv1", category: "entertainment", subCategory: "看電影/追劇", name: "威秀影城（中和環球／板橋大遠百）", cost: 320, duration: 150, distance: "near", mapQuery: "威秀影城", actionTip: "買桶爆米花看場最新上映的院線大片，音響震撼！" },
+      { id: "e_mv2", category: "entertainment", subCategory: "看電影/追劇", name: "秀泰影城（板橋／樹林／欣欣）", cost: 300, duration: 150, distance: "all", mapQuery: "秀泰影城", actionTip: "座位舒適寬敞，一個人看電影也超享受。" },
+      { id: "e_mv3", category: "entertainment", subCategory: "看電影/追劇", name: "國賓影城（長春／環球／微風）", cost: 290, duration: 150, distance: "all", mapQuery: "國賓影城", actionTip: "經典老牌影城，會員票價划算。" },
+      { id: "e_mv4", category: "entertainment", subCategory: "看電影/追劇", name: "喜樂時代影城（永和比漾）", cost: 280, duration: 150, distance: "near", mapQuery: "喜樂時代影城 永和", actionTip: "雙和超近影城，零距離落地大銀幕！" },
+      { id: "e_mv5", category: "entertainment", subCategory: "看電影/追劇", name: "in89 豪華影城 / 光點華山", cost: 310, duration: 150, distance: "all", mapQuery: "in89豪華影城", actionTip: "挑一部口碑院線片或特色藝文電影放鬆一下。" },
+
+      // --- KTV / 電動 / 保齡球 / 撞球 ---
+      { id: "e_ktv1", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "錢櫃 PARTYWORLD KTV", cost: 400, duration: 180, distance: "all", mapQuery: "錢櫃 KTV", actionTip: "歌庫最齊全的經典 KTV，牛肉麵也是必點！" },
+      { id: "e_ktv2", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "好樂迪 KTV（雙和／板橋）", cost: 320, duration: 180, distance: "all", mapQuery: "好樂迪 KTV", actionTip: "搭配輕鬆吧自助餐，平價又歡樂。" },
+      { id: "e_ktv3", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "星聚點 KTV（台北旗艦／板橋）", cost: 350, duration: 180, distance: "all", mapQuery: "星聚點 KTV", actionTip: "港點美食選擇超多，邊吃邊唱超嗨。" },
+      { id: "e_ktv4", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "凱悅 KTV / 電話亭 KTV", cost: 250, duration: 120, distance: "near", mapQuery: "凱悅 KTV", actionTip: "想隨時高歌幾首，一個人也能輕鬆開唱！" },
+      { id: "e_gm1", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "E7PLAY 一票玩到底（保齡球／撞球／飛鏢）", cost: 250, duration: 180, distance: "all", mapQuery: "E7PLAY", actionTip: "保齡球、撞球、電子飛鏢與漫畫區一票玩到底超划算！" },
+      { id: "e_gm2", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "湯姆熊歡樂世界", cost: 150, duration: 60, distance: "near", mapQuery: "湯姆熊歡樂世界", actionTip: "換代幣挑戰投籃機、賽車或音樂機台，簡單直接超紓壓。" },
+      { id: "e_gm3", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "大魯閣棒壘球打擊場", cost: 200, duration: 60, distance: "all", mapQuery: "大魯閣棒壘球打擊場", actionTip: "揮棒把壓力通通打出去，流點汗超爽！" },
+
+      // --- 桌遊 / 密室逃脫 ---
+      { id: "e_bg1", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "瘋桌遊益智遊戲專賣店", cost: 250, duration: 120, distance: "all", mapQuery: "瘋桌遊", actionTip: "店員親切教學規則，數百款派對桌遊任你玩。" },
+      { id: "e_bg2", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "勃根地桌遊休閒館", cost: 260, duration: 120, distance: "all", mapQuery: "勃根地桌遊", actionTip: "策略與派對桌遊齊全，環境舒適好坐。" },
+      { id: "e_bg3", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "笨蛋工作室密室逃脫", cost: 450, duration: 90, distance: "all", mapQuery: "笨蛋工作室 密室逃脫", actionTip: "台灣超人氣密室團隊，機關與劇情都超精彩！" },
+      { id: "e_bg4", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "智慧獵人 / 邏思起子密室逃脫", cost: 450, duration: 90, distance: "all", mapQuery: "密室逃脫 台北", actionTip: "大型沉浸式場景解謎，成就感爆棚。" },
+
+      // --- 公園散步 / 野餐 / 運動 / 展覽 ---
+      { id: "e_pk1", category: "entertainment", subCategory: "公園散步/野餐", name: "四號公園（八二三紀念公園）", cost: 0, duration: 60, distance: "near", mapQuery: "四號公園 中和", actionTip: "雙和最大綠地公園，大草皮散步、吹風超愜意！" },
+      { id: "e_pk2", category: "entertainment", subCategory: "公園散步/野餐", name: "華中河濱公園／綠寶石綠地", cost: 0, duration: 60, distance: "near", mapQuery: "華中河濱公園", actionTip: "沿著水岸看夕陽與橋景，散步放空完全免費。" },
+      { id: "e_pk3", category: "entertainment", subCategory: "公園散步/野餐", name: "烘爐地南山福德宮夜景", cost: 0, duration: 90, distance: "all", mapQuery: "烘爐地南山福德宮", actionTip: "中和經典夜景聖地，俯瞰整個大台北盆地燈海！" },
+      { id: "e_sp1", category: "entertainment", subCategory: "騎單車/運動", name: "中和／永和國民運動中心", cost: 110, duration: 90, distance: "near", mapQuery: "中和國民運動中心", actionTip: "打羽球、游泳或健身房，設備新穎又平價。" },
+      { id: "e_ex1", category: "entertainment", subCategory: "看展覽/市集", name: "華山1914／松山文創園區", cost: 0, duration: 120, distance: "all", mapQuery: "華山1914文創園區", actionTip: "免費快閃店、週末文創市集與紅磚倉庫街拍。" },
+      { id: "e_ex2", category: "entertainment", subCategory: "看展覽/市集", name: "國立臺灣圖書館（四號公園內）", cost: 0, duration: 90, distance: "near", mapQuery: "國立臺灣圖書館", actionTip: "冷氣超涼、藏書超豐富，安靜閱讀與看特展的好去處。" },
+      { id: "e_ex3", category: "entertainment", subCategory: "看展覽/市集", name: "臺北流行音樂中心／美術館", cost: 0, duration: 120, distance: "all", mapQuery: "臺北流行音樂中心", actionTip: "逛展覽與戶外廣場市集，感受藝文氛圍。" },
+      { id: "e_hm1", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "誠品書店／誠品生活", cost: 0, duration: 90, distance: "all", mapQuery: "誠品書店", actionTip: "逛逛最新書單、黑膠音樂與文創小物。" }
     ];
 
     let state = {
@@ -1398,15 +1397,11 @@
       const locRow = document.getElementById("modalLocationRow");
       const mapWrapper = document.getElementById("modalMapWrapper");
 
-      if (item.mapQuery) {
-        locRow.classList.remove("hidden");
-        document.getElementById("modalAddress").textContent = `從「${state.locationLabel || "目前定位"}」出發：${travel.text}`;
-        mapWrapper.classList.remove("hidden");
-        document.getElementById("modalMapLink").href = buildGoogleMapsUrl(item.mapQuery, isDiningOrCafe);
-      } else {
-        locRow.classList.add("hidden");
-        mapWrapper.classList.add("hidden");
-      }
+      const queryForMap = item.mapQuery || item.name;
+      locRow.classList.remove("hidden");
+      document.getElementById("modalAddress").textContent = `從「${state.locationLabel || "目前定位"}」出發：${travel.text}`;
+      mapWrapper.classList.remove("hidden");
+      document.getElementById("modalMapLink").href = buildGoogleMapsUrl(queryForMap, isDiningOrCafe);
 
       const respinBtn = document.getElementById("modalRespinBtn");
       const hint = document.getElementById("modalRemainingHint");

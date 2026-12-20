@@ -64,7 +64,7 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- 頂部導覽與五大活動切換列 -->
+  <!-- 頂部導覽與四大活動切換列 -->
   <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
     <div class="max-w-6xl mx-auto px-4 pt-3 pb-2.5">
       <!-- 第一列：Logo 與 GPS 定位狀態 -->
@@ -95,27 +95,23 @@
         </div>
       </div>
 
-      <!-- 第二列：五大分類動態切換 Tabs -->
-      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl" aria-label="活動大類切換">
+      <!-- 第二列：四大分類動態切換 Tabs（均分填滿整列） -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-100/90 p-1.5 rounded-2xl" aria-label="活動大類切換">
         <button type="button" data-cat="dining" onclick="switchCategory('dining')"
-          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          class="cat-tab py-2.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all">
           <span>🍜</span><span>吃飯料理</span>
         </button>
         <button type="button" data-cat="cafe" onclick="switchCategory('cafe')"
-          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          class="cat-tab py-2.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all">
           <span>☕</span><span>咖啡甜點</span>
         </button>
         <button type="button" data-cat="shopping" onclick="switchCategory('shopping')"
-          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          class="cat-tab py-2.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all">
           <span>🛍️</span><span>逛街購物</span>
         </button>
         <button type="button" data-cat="entertainment" onclick="switchCategory('entertainment')"
-          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          class="cat-tab py-2.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all">
           <span>🎮</span><span>休閒娛樂</span>
-        </button>
-        <button type="button" data-cat="others" onclick="switchCategory('others')"
-          class="cat-tab col-span-2 sm:col-span-1 py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
-          <span>✨</span><span>生活挑戰</span>
         </button>
       </nav>
     </div>
@@ -160,7 +156,7 @@
         <div id="transportSection">
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs sm:text-sm font-bold text-slate-700">🚦 交通方式</label>
-            <span class="text-[11px] text-slate-400">自動估算抵達時間</span>
+            <span class="text-[11px] text-slate-400">僅估算前往該地點的車程/步行時間</span>
           </div>
           <div class="grid grid-cols-4 gap-1.5" id="transportGroup">
             <button type="button" data-val="walking" onclick="setTransportMode('walking')" class="f-trans-btn py-2 px-1 rounded-xl text-xs font-bold border transition-all flex flex-col items-center gap-0.5">
@@ -178,23 +174,23 @@
           </div>
         </div>
 
-        <!-- 3. 非吃飯專屬條件：可用總時間 -->
+        <!-- 3. 抵達時間上限（不含執行時間） -->
         <div id="timeExtraFilter" class="hidden">
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs sm:text-sm font-bold text-slate-700">⏳ 可用總時間上限</label>
-            <span class="text-[11px] text-slate-400">含往返與執行時間</span>
+            <label class="text-xs sm:text-sm font-bold text-slate-700">⏳ 抵達時間上限</label>
+            <span class="text-[11px] text-slate-400">僅計算去程交通時間（不含停留）</span>
           </div>
           <div class="grid grid-cols-5 gap-1.5" id="actTimeGroup">
-            <button type="button" data-val="15" onclick="setFilter('time', 15)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">15分內</button>
+            <button type="button" data-val="10" onclick="setFilter('time', 10)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">10分內</button>
+            <button type="button" data-val="20" onclick="setFilter('time', 20)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">20分內</button>
             <button type="button" data-val="30" onclick="setFilter('time', 30)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">30分內</button>
-            <button type="button" data-val="60" onclick="setFilter('time', 60)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">1小時</button>
-            <button type="button" data-val="120" onclick="setFilter('time', 120)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">2小時</button>
+            <button type="button" data-val="45" onclick="setFilter('time', 45)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">45分內</button>
             <button type="button" data-val="999" onclick="setFilter('time', 999)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">不限</button>
           </div>
         </div>
 
-        <!-- 4. 預算上限 -->
-        <div>
+        <!-- 4. 預算上限（僅吃飯料理與咖啡甜點顯示） -->
+        <div id="budgetSection">
           <div class="flex justify-between items-center mb-1.5">
             <label class="text-xs sm:text-sm font-bold text-slate-700">💰 每人預算上限</label>
             <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
@@ -205,10 +201,10 @@
             </div>
           </div>
           <div class="grid grid-cols-5 gap-1.5" id="budgetGroup">
-            <button type="button" data-val="0" onclick="setBudgetPreset(0)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">🆓 免費</button>
             <button type="button" data-val="150" onclick="setBudgetPreset(150)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$150</button>
-            <button type="button" data-val="350" onclick="setBudgetPreset(350)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$350</button>
-            <button type="button" data-val="700" onclick="setBudgetPreset(700)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$700</button>
+            <button type="button" data-val="300" onclick="setBudgetPreset(300)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$300</button>
+            <button type="button" data-val="500" onclick="setBudgetPreset(500)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$500</button>
+            <button type="button" data-val="1000" onclick="setBudgetPreset(1000)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$1000</button>
             <button type="button" data-val="5000" onclick="setBudgetPreset(5000)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">無上限</button>
           </div>
         </div>
@@ -216,22 +212,11 @@
         <!-- 5. 距離範圍（幾公里內） -->
         <div>
           <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">🧭 距離範圍上限</label>
-          <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl" id="distanceGroup">
-            <button type="button" data-val="0" onclick="setFilter('maxKm', 0)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🏠 在家</button>
-            <button type="button" data-val="1" onclick="setFilter('maxKm', 1)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">1 km</button>
-            <button type="button" data-val="3" onclick="setFilter('maxKm', 3)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">3 km</button>
-            <button type="button" data-val="5" onclick="setFilter('maxKm', 5)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">5 km</button>
+          <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl" id="distanceGroup">
+            <button type="button" data-val="1" onclick="setFilter('maxKm', 1)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">1 km 內</button>
+            <button type="button" data-val="3" onclick="setFilter('maxKm', 3)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">3 km 內</button>
+            <button type="button" data-val="5" onclick="setFilter('maxKm', 5)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">5 km 內</button>
             <button type="button" data-val="999" onclick="setFilter('maxKm', 999)" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">不限</button>
-          </div>
-        </div>
-
-        <!-- 6. 同行人數 -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">👥 同行人數</label>
-          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl" id="peopleGroup">
-            <button type="button" data-val="1" onclick="setFilter('people', 1)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🙋 1人</button>
-            <button type="button" data-val="2" onclick="setFilter('people', 2)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">👫 2人</button>
-            <button type="button" data-val="4" onclick="setFilter('people', 4)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🎉 3人+</button>
           </div>
         </div>
       </div>
@@ -259,9 +244,6 @@
           </button>
           <button onclick="runDemoPreset('clothesShop')" class="text-xs px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-700 hover:bg-pink-100 font-medium transition">
             🛍️ 日系/韓系買衣服
-          </button>
-          <button onclick="runDemoPreset('homeChallenge')" class="text-xs px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-medium transition">
-            ✨ 居家隨機小挑戰
           </button>
         </div>
       </div>
@@ -336,7 +318,7 @@
           </div>
           <h3 class="text-lg font-black text-slate-800 mb-1.5">目前沒有完全符合條件的選項！</h3>
           <p class="text-xs sm:text-sm text-slate-500 max-w-md mb-5 leading-relaxed">
-            試著多勾選幾個細則標籤、提高預算或放寬距離範圍，也可以直接打開 Google 地圖搜尋附近店家！
+            試著多勾選幾個細則標籤、放寬距離或抵達時間上限，也可以直接打開 Google 地圖搜尋附近店家！
           </p>
           <div class="flex flex-wrap justify-center gap-2">
             <button onclick="resetCurrentCategoryFilters()" 
@@ -542,9 +524,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. 五大分類架構與細則定義
-    // =========================================================================
     const CATEGORY_SCHEMA = {
       dining: {
         id: "dining",
@@ -589,17 +568,6 @@
           "看電影/追劇", "公園散步/野餐", "桌遊/密室逃脫",
           "電動/夾娃娃/KTV", "騎單車/運動", "看展覽/市集", "居家聽歌/閱讀"
         ]
-      },
-      others: {
-        id: "others",
-        label: "生活挑戰",
-        icon: "✨",
-        title: "隨機生活小挑戰轉盤",
-        subLabel: "🎲 選擇今日偶然靈感細則",
-        subCategories: [
-          "城市隨機探險", "暖心社交小互動", "創意塗鴉/寫作",
-          "正念感官練習", "數位排毒儀式", "老歌/書籍隨機抽"
-        ]
       }
     };
 
@@ -639,132 +607,114 @@
         btnGradient: "from-violet-600 to-indigo-600",
         borderAccent: "border-violet-600", textAccent: "text-violet-600",
         wheelColors: ["#7C3AED", "#6366F1", "#EC4899", "#8B5CF6", "#3B82F6", "#A855F7", "#D946EF", "#4F46E5"]
-      },
-      others: {
-        badgeBg: "bg-sky-100", badgeText: "text-sky-700",
-        boxBg: "bg-sky-50/70", boxBorder: "border-sky-200/80",
-        pillActive: "bg-sky-600 text-white border-sky-600",
-        ringGradient: "from-sky-200 via-cyan-100 to-indigo-200",
-        btnGradient: "from-sky-500 to-indigo-500",
-        borderAccent: "border-sky-500", textAccent: "text-sky-600",
-        wheelColors: ["#0284C7", "#2563EB", "#0D9488", "#6366F1", "#0891B2", "#3B82F6", "#8B5CF6", "#10B981"]
       }
     };
 
-    // =========================================================================
-    // 2. 大幅擴充版動態定位資料庫（涵蓋全價位、各速度與人數）
-    // =========================================================================
+    const NO_BUDGET_CATEGORIES = ["shopping", "entertainment"];
+
     const ITEMS_DB = [
-      // ==================== 【1. 吃飯料理 - 泰式料理 (6項)】 ====================
-      { id: "d_th1", category: "dining", subCategory: "泰式料理", name: "泰式打拋豬飯／便當", busyLevel: "fast", cost: 130, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "泰式打拋豬", actionTip: "出餐超快的平價泰式，辣香下飯最適合不想久等的你！" },
-      { id: "d_th2", category: "dining", subCategory: "泰式料理", name: "泰式船麵／酸辣海鮮河粉", busyLevel: "fast", cost: 150, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "泰式船麵", actionTip: "湯頭酸辣開胃，搭配炸豬皮或泰奶超道地。" },
-      { id: "d_th3", category: "dining", subCategory: "泰式料理", name: "泰式綠咖哩／椒麻雞定食", busyLevel: "medium", cost: 220, duration: 45, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "泰式簡餐", actionTip: "一個人就能輕鬆享用的泰式個人套餐。" },
-      { id: "d_th4", category: "dining", subCategory: "泰式料理", name: "大心新泰式麵食", busyLevel: "medium", cost: 260, duration: 45, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "大心新泰式麵食", actionTip: "瓦城旗下麵食品牌，酸辣海陸麵超濃郁！" },
-      { id: "d_th5", category: "dining", subCategory: "泰式料理", name: "瓦城 / 非常泰 聚餐", busyLevel: "slow", cost: 650, duration: 90, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "瓦城泰國料理", actionTip: "月亮蝦餅、綠咖哩椰汁雞必點，適合 2 人以上聚餐。" },
-      { id: "d_th6", category: "dining", subCategory: "泰式料理", name: "平價泰式百元熱炒", busyLevel: "medium", cost: 280, duration: 60, distance: "near", minPeople: 2, maxPeople: 8, mapQuery: "泰式平價熱炒", actionTip: "每道一百多塊就能吃到蝦醬空心菜與打拋豬，CP 值超高！" },
+      // ==================== 【1. 吃飯料理 - 泰式料理】 ====================
+      { id: "d_th1", category: "dining", subCategory: "泰式料理", name: "泰式打拋豬飯／便當", cost: 130, duration: 25, distance: "near", mapQuery: "泰式打拋豬", actionTip: "出餐超快的平價泰式，辣香下飯最適合不想久等的你！" },
+      { id: "d_th2", category: "dining", subCategory: "泰式料理", name: "泰式船麵／酸辣海鮮河粉", cost: 150, duration: 30, distance: "near", mapQuery: "泰式船麵", actionTip: "湯頭酸辣開胃，搭配炸豬皮或泰奶超道地。" },
+      { id: "d_th3", category: "dining", subCategory: "泰式料理", name: "泰式綠咖哩／椒麻雞定食", cost: 220, duration: 45, distance: "near", mapQuery: "泰式簡餐", actionTip: "一個人就能輕鬆享用的泰式個人套餐。" },
+      { id: "d_th4", category: "dining", subCategory: "泰式料理", name: "大心新泰式麵食", cost: 260, duration: 45, distance: "all", mapQuery: "大心新泰式麵食", actionTip: "瓦城旗下麵食品牌，酸辣海陸麵超濃郁！" },
+      { id: "d_th5", category: "dining", subCategory: "泰式料理", name: "瓦城 / 非常泰 聚餐", cost: 650, duration: 90, distance: "all", mapQuery: "瓦城泰國料理", actionTip: "月亮蝦餅、綠咖哩椰汁雞必點，適合聚餐。" },
+      { id: "d_th6", category: "dining", subCategory: "泰式料理", name: "平價泰式百元熱炒", cost: 280, duration: 60, distance: "near", mapQuery: "泰式平價熱炒", actionTip: "每道一百多塊就能吃到蝦醬空心菜與打拋豬，CP 值超高！" },
 
-      // ==================== 【1. 吃飯料理 - 韓式料理 (6項)】 ====================
-      { id: "d_kr1", category: "dining", subCategory: "韓式料理", name: "韓式辣炒年糕／魚板飯捲", busyLevel: "fast", cost: 130, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓式飯捲 年糕", actionTip: "紫菜包飯配熱呼呼的辣炒年糕，快速解決一餐。" },
-      { id: "d_kr2", category: "dining", subCategory: "韓式料理", name: "韓式石鍋拌飯／泡菜鍋", busyLevel: "fast", cost: 180, duration: 35, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓式石鍋拌飯", actionTip: "鍋巴酥脆焦香，搭配辣醬與半熟蛋拌開超療癒。" },
-      { id: "d_kr3", category: "dining", subCategory: "韓式料理", name: "附近韓式豆腐鍋定食", busyLevel: "medium", cost: 280, duration: 50, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓式豆腐鍋", actionTip: "熱騰騰的海鮮嫩豆腐鍋配上免費續盤小菜！" },
-      { id: "d_kr4", category: "dining", subCategory: "韓式料理", name: "起家雞 / bb.q 韓式炸雞", busyLevel: "medium", cost: 360, duration: 55, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "韓式炸雞", actionTip: "洋釀與起司口味炸雞酥脆多汁，搭配年糕超滿足。" },
-      { id: "d_kr5", category: "dining", subCategory: "韓式料理", name: "韓式炸醬麵／炒碼麵", busyLevel: "medium", cost: 220, duration: 40, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓式炸醬麵", actionTip: "濃黑甜鹹的黑豆炸醬配 Q 彈麵條，追劇必吃款。" },
-      { id: "d_kr6", category: "dining", subCategory: "韓式料理", name: "韓式烤肉／銅盤烤肉", busyLevel: "slow", cost: 580, duration: 90, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "韓式烤肉", actionTip: "生菜包著焦香五花肉、蒜片與泡菜，聚餐氣氛滿分！" },
+      // ==================== 【1. 吃飯料理 - 韓式料理】 ====================
+      { id: "d_kr1", category: "dining", subCategory: "韓式料理", name: "韓式辣炒年糕／魚板飯捲", cost: 130, duration: 25, distance: "near", mapQuery: "韓式飯捲 年糕", actionTip: "紫菜包飯配熱呼呼的辣炒年糕，快速解決一餐。" },
+      { id: "d_kr2", category: "dining", subCategory: "韓式料理", name: "韓式石鍋拌飯／泡菜鍋", cost: 180, duration: 35, distance: "near", mapQuery: "韓式石鍋拌飯", actionTip: "鍋巴酥脆焦香，搭配辣醬與半熟蛋拌開超療癒。" },
+      { id: "d_kr3", category: "dining", subCategory: "韓式料理", name: "附近韓式豆腐鍋定食", cost: 280, duration: 50, distance: "near", mapQuery: "韓式豆腐鍋", actionTip: "熱騰騰的海鮮嫩豆腐鍋配上免費續盤小菜！" },
+      { id: "d_kr4", category: "dining", subCategory: "韓式料理", name: "起家雞 / bb.q 韓式炸雞", cost: 360, duration: 55, distance: "near", mapQuery: "韓式炸雞", actionTip: "洋釀與起司口味炸雞酥脆多汁，搭配年糕超滿足。" },
+      { id: "d_kr5", category: "dining", subCategory: "韓式料理", name: "韓式炸醬麵／炒碼麵", cost: 220, duration: 40, distance: "near", mapQuery: "韓式炸醬麵", actionTip: "濃黑甜鹹的黑豆炸醬配 Q 彈麵條，追劇必吃款。" },
+      { id: "d_kr6", category: "dining", subCategory: "韓式料理", name: "韓式烤肉／銅盤烤肉", cost: 580, duration: 90, distance: "all", mapQuery: "韓式烤肉", actionTip: "生菜包著焦香五花肉、蒜片與泡菜，聚餐氣氛滿分！" },
+      { id: "d_kr7", category: "dining", subCategory: "韓式料理", name: "韓式馬鈴薯排骨湯／醒酒湯", cost: 340, duration: 60, distance: "all", mapQuery: "馬鈴薯排骨湯", actionTip: "燉得軟爛的大骨與濃郁大醬湯頭，冬天吃超暖。" },
 
-      // ==================== 【1. 吃飯料理 - 日式拉麵/定食 (6項)】 ====================
-      { id: "d_jp1", category: "dining", subCategory: "日式拉麵/定食", name: "吉野家 / すき家 牛丼", busyLevel: "fast", cost: 135, duration: 20, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "すき家 Sukiya", actionTip: "出餐速度第一名！加一顆溫泉蛋或青蔥超好吃。" },
-      { id: "d_jp2", category: "dining", subCategory: "日式拉麵/定食", name: "丸龜製麵 烏龍麵", busyLevel: "fast", cost: 160, duration: 25, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "丸龜製麵", actionTip: "現做 Q 彈烏龍麵搭配炸雞與炸地瓜，便宜又快。" },
-      { id: "d_jp3", category: "dining", subCategory: "日式拉麵/定食", name: "附近人氣豚骨／雞白湯拉麵", busyLevel: "medium", cost: 260, duration: 45, distance: "near", minPeople: 1, maxPeople: 2, mapQuery: "日式拉麵", actionTip: "搜尋你附近評分最高的職人拉麵店，喝口濃郁熱湯！" },
-      { id: "d_jp4", category: "dining", subCategory: "日式拉麵/定食", name: "福勝亭 / 勝博殿 炸豬排", busyLevel: "medium", cost: 290, duration: 55, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "福勝亭 炸豬排", actionTip: "外酥內嫩的厚切炸豬排，高麗菜絲與白飯吃到飽。" },
-      { id: "d_jp5", category: "dining", subCategory: "日式拉麵/定食", name: "壽司郎 / 藏壽司 迴轉壽司", busyLevel: "medium", cost: 340, duration: 50, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "迴轉壽司", actionTip: "先用手機 APP 抽號，點幾盤鮭魚握壽司犒賞自己。" },
-      { id: "d_jp6", category: "dining", subCategory: "日式拉麵/定食", name: "大戶屋 / 彌生軒 日式定食", busyLevel: "slow", cost: 380, duration: 70, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "大戶屋", actionTip: "炭烤魚與滑蛋豬排鍋定食，環境舒適適合慢慢吃。" },
+      // ==================== 【1. 吃飯料理 - 日式拉麵/定食】 ====================
+      { id: "d_jp1", category: "dining", subCategory: "日式拉麵/定食", name: "吉野家 / すき家 牛丼", cost: 135, duration: 20, distance: "near", mapQuery: "すき家 Sukiya", actionTip: "出餐速度第一名！加一顆溫泉蛋或青蔥超好吃。" },
+      { id: "d_jp2", category: "dining", subCategory: "日式拉麵/定食", name: "丸龜製麵 烏龍麵", cost: 160, duration: 25, distance: "all", mapQuery: "丸龜製麵", actionTip: "現做 Q 彈烏龍麵搭配炸雞與炸地瓜，便宜又快。" },
+      { id: "d_jp3", category: "dining", subCategory: "日式拉麵/定食", name: "附近人氣豚骨／雞白湯拉麵", cost: 260, duration: 45, distance: "near", mapQuery: "日式拉麵", actionTip: "搜尋你附近評分最高的職人拉麵店，喝口濃郁熱湯！" },
+      { id: "d_jp4", category: "dining", subCategory: "日式拉麵/定食", name: "福勝亭 / 勝博殿 炸豬排", cost: 290, duration: 55, distance: "all", mapQuery: "福勝亭 炸豬排", actionTip: "外酥內嫩的厚切炸豬排，高麗菜絲與白飯吃到飽。" },
+      { id: "d_jp5", category: "dining", subCategory: "日式拉麵/定食", name: "壽司郎 / 藏壽司 迴轉壽司", cost: 340, duration: 50, distance: "all", mapQuery: "迴轉壽司", actionTip: "先用手機 APP 抽號，點幾盤鮭魚握壽司犒賞自己。" },
+      { id: "d_jp6", category: "dining", subCategory: "日式拉麵/定食", name: "大戶屋 / 彌生軒 日式定食", cost: 380, duration: 70, distance: "all", mapQuery: "大戶屋", actionTip: "炭烤魚與滑蛋豬排鍋定食，環境舒適適合慢慢吃。" },
+      { id: "d_jp7", category: "dining", subCategory: "日式拉麵/定食", name: "日式咖哩飯（歐風／炸雞）", cost: 190, duration: 35, distance: "near", mapQuery: "日式咖哩", actionTip: "濃郁熟成咖哩搭配唐揚雞或炸豬排，百吃不膩。" },
+      { id: "d_jp8", category: "dining", subCategory: "日式拉麵/定食", name: "日式居酒屋／串燒小酌", cost: 550, duration: 90, distance: "all", mapQuery: "串燒 居酒屋", actionTip: "點幾串雞肉捲、明太子山藥與生啤放鬆一下。" },
 
-      // ==================== 【1. 吃飯料理 - 台式小吃/便當 (6項)】 ====================
-      { id: "d_tw1", category: "dining", subCategory: "台式小吃/便當", name: "古早味乾麵與黑白切", busyLevel: "fast", cost: 110, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "乾麵 黑白切", actionTip: "一碗招牌乾麵配嘴邊肉與燙青菜，快速完食零負擔。" },
-      { id: "d_tw2", category: "dining", subCategory: "台式小吃/便當", name: "魯肉飯＋貢丸湯＋燙青菜", busyLevel: "fast", cost: 100, duration: 20, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "魯肉飯", actionTip: "台灣最經典的國民靈魂組合，百元內解決！" },
-      { id: "d_tw3", category: "dining", subCategory: "台式小吃/便當", name: "港式燒臘／炸雞腿便當", busyLevel: "fast", cost: 130, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "雞腿便當", actionTip: "外帶或內用一份酥脆雞腿飯或三寶飯，飽足感滿分。" },
-      { id: "d_tw4", category: "dining", subCategory: "台式小吃/便當", name: "附近加熱滷味／鹹酥雞", busyLevel: "fast", cost: 145, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "加熱滷味", actionTip: "夾兩份青菜、王子麵與豆皮，加蔥花與辣醬最對味！" },
-      { id: "d_tw5", category: "dining", subCategory: "台式小吃/便當", name: "牛肉麵／水餃酸辣湯", busyLevel: "medium", cost: 160, duration: 35, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "牛肉麵", actionTip: "半筋半肉紅燒牛肉麵或現煮高麗菜水餃。" },
-      { id: "d_tw6", category: "dining", subCategory: "台式小吃/便當", name: "台式熱炒／小籠包聚餐", busyLevel: "slow", cost: 450, duration: 85, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "台式熱炒", actionTip: "點幾道經典快炒菜配白飯，聊天放鬆的好選擇。" },
+      // ==================== 【1. 吃飯料理 - 台式小吃/便當】 ====================
+      { id: "d_tw1", category: "dining", subCategory: "台式小吃/便當", name: "古早味乾麵與黑白切", cost: 110, duration: 25, distance: "near", mapQuery: "乾麵 黑白切", actionTip: "一碗招牌乾麵配嘴邊肉與燙青菜，快速完食零負擔。" },
+      { id: "d_tw2", category: "dining", subCategory: "台式小吃/便當", name: "魯肉飯＋貢丸湯＋燙青菜", cost: 100, duration: 20, distance: "near", mapQuery: "魯肉飯", actionTip: "台灣最經典的國民靈魂組合，百元內解決！" },
+      { id: "d_tw3", category: "dining", subCategory: "台式小吃/便當", name: "港式燒臘／炸雞腿便當", cost: 130, duration: 25, distance: "near", mapQuery: "雞腿便當", actionTip: "外帶或內用一份酥脆雞腿飯或三寶飯，飽足感滿分。" },
+      { id: "d_tw4", category: "dining", subCategory: "台式小吃/便當", name: "附近加熱滷味／鹹酥雞", cost: 145, duration: 30, distance: "near", mapQuery: "加熱滷味", actionTip: "夾兩份青菜、王子麵與豆皮，加蔥花與辣醬最對味！" },
+      { id: "d_tw5", category: "dining", subCategory: "台式小吃/便當", name: "牛肉麵／水餃酸辣湯", cost: 160, duration: 35, distance: "near", mapQuery: "牛肉麵", actionTip: "半筋半肉紅燒牛肉麵或現煮高麗菜水餃。" },
+      { id: "d_tw6", category: "dining", subCategory: "台式小吃/便當", name: "台式熱炒／小籠包聚餐", cost: 450, duration: 85, distance: "all", mapQuery: "台式熱炒", actionTip: "點幾道經典快炒菜配白飯，聊天放鬆的好選擇。" },
+      { id: "d_tw7", category: "dining", subCategory: "台式小吃/便當", name: "鐵板燒套餐（豆芽菜高麗菜）", cost: 220, duration: 40, distance: "near", mapQuery: "平價鐵板燒", actionTip: "現炒蔥爆牛肉或雞腿排，配兩樣青菜超下飯！" },
+      { id: "d_tw8", category: "dining", subCategory: "台式小吃/便當", name: "鵝肉／鴨肉麵線切盤", cost: 160, duration: 30, distance: "near", mapQuery: "鴨肉飯 鵝肉", actionTip: "煙燻鴨肉飯配當歸湯，溫潤順口。" },
 
-      // ==================== 【1. 吃飯料理 - 美式漢堡 (4項)】 ====================
-      { id: "d_us1", category: "dining", subCategory: "美式漢堡", name: "麥當勞 / 漢堡王 速食餐", busyLevel: "fast", cost: 160, duration: 25, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "麥當勞", actionTip: "點餐機快速下單免排隊，薯條配冰可樂最邪惡。" },
-      { id: "d_us2", category: "dining", subCategory: "美式漢堡", name: "摩斯漢堡 米漢堡套餐", busyLevel: "fast", cost: 185, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "摩斯漢堡", actionTip: "海洋珍珠堡搭配招牌紅茶，清爽不油膩。" },
-      { id: "d_us3", category: "dining", subCategory: "美式漢堡", name: "手作厚切美式漢堡店", busyLevel: "medium", cost: 320, duration: 55, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "美式漢堡", actionTip: "多汁手打牛肉堡搭配脆薯與花生醬培根！" },
-      { id: "d_us4", category: "dining", subCategory: "美式漢堡", name: "美式餐酒館／炸物拼盤", busyLevel: "slow", cost: 520, duration: 90, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "美式餐廳", actionTip: "和朋友分食豬肋排、水牛城辣雞翅與披薩。" },
+      // ==================== 【1. 吃飯料理 - 美式漢堡】 ====================
+      { id: "d_us1", category: "dining", subCategory: "美式漢堡", name: "麥當勞 / 漢堡王 速食餐", cost: 160, duration: 25, distance: "near", mapQuery: "麥當勞", actionTip: "點餐機快速下單免排隊，薯條配冰可樂最邪惡。" },
+      { id: "d_us2", category: "dining", subCategory: "美式漢堡", name: "摩斯漢堡 米漢堡套餐", cost: 185, duration: 30, distance: "near", mapQuery: "摩斯漢堡", actionTip: "海洋珍珠堡搭配招牌紅茶，清爽不油膩。" },
+      { id: "d_us3", category: "dining", subCategory: "美式漢堡", name: "手作厚切美式漢堡店", cost: 320, duration: 55, distance: "near", mapQuery: "美式漢堡", actionTip: "多汁手打牛肉堡搭配脆薯與花生醬培根！" },
+      { id: "d_us4", category: "dining", subCategory: "美式漢堡", name: "美式餐酒館／炸物拼盤", cost: 520, duration: 90, distance: "all", mapQuery: "美式餐廳", actionTip: "和朋友分食豬肋排、水牛城辣雞翅與披薩。" },
+      { id: "d_us5", category: "dining", subCategory: "美式漢堡", name: "潛艇堡 Subway / 輕食沙拉", cost: 150, duration: 20, distance: "near", mapQuery: "Subway", actionTip: "想吃清爽點時的最佳選擇，蔬菜加好加滿。" },
 
-      // ==================== 【1. 吃飯料理 - 義式/早午餐 (5項)】 ====================
-      { id: "d_it1", category: "dining", subCategory: "義式/早午餐", name: "早安美芝城／連鎖早午餐", busyLevel: "fast", cost: 120, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "早午餐", actionTip: "酥脆蛋餅、鐵板麵加奶茶，簡單輕鬆吃一餐。" },
-      { id: "d_it2", category: "dining", subCategory: "義式/早午餐", name: "薩莉亞 / 平價義大利麵", busyLevel: "fast", cost: 180, duration: 40, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "平價義大利麵", actionTip: "百元多就能吃到焗烤飯、義大利麵與飲料吧！" },
-      { id: "d_it3", category: "dining", subCategory: "義式/早午餐", name: "網美早午餐盤／歐姆蛋", busyLevel: "medium", cost: 300, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "早午餐盤", actionTip: "享受豐盛的班尼迪克蛋、沙拉與手沖咖啡。" },
-      { id: "d_it4", category: "dining", subCategory: "義式/早午餐", name: "附近義大利麵／燉飯餐館", busyLevel: "medium", cost: 350, duration: 65, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "義大利麵 燉飯", actionTip: "青醬蛤蜊或明太子奶油麵，份量十足。" },
-      { id: "d_it5", category: "dining", subCategory: "義式/早午餐", name: "義式窯烤披薩／貳樓餐廳", busyLevel: "slow", cost: 480, duration: 90, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "窯烤披薩", actionTip: "現烤薄皮瑪格麗特披薩搭配義大利麵一起分享。" },
+      // ==================== 【1. 吃飯料理 - 義式/早午餐】 ====================
+      { id: "d_it1", category: "dining", subCategory: "義式/早午餐", name: "早安美芝城／連鎖早午餐", cost: 120, duration: 30, distance: "near", mapQuery: "早午餐", actionTip: "酥脆蛋餅、鐵板麵加奶茶，簡單輕鬆吃一餐。" },
+      { id: "d_it2", category: "dining", subCategory: "義式/早午餐", name: "薩莉亞 / 平價義大利麵", cost: 180, duration: 40, distance: "all", mapQuery: "平價義大利麵", actionTip: "百元多就能吃到焗烤飯、義大利麵與飲料吧！" },
+      { id: "d_it3", category: "dining", subCategory: "義式/早午餐", name: "網美早午餐盤／歐姆蛋", cost: 300, duration: 60, distance: "near", mapQuery: "早午餐盤", actionTip: "享受豐盛的班尼迪克蛋、沙拉與手沖咖啡。" },
+      { id: "d_it4", category: "dining", subCategory: "義式/早午餐", name: "附近義大利麵／燉飯餐館", cost: 350, duration: 65, distance: "near", mapQuery: "義大利麵 燉飯", actionTip: "青醬蛤蜊或明太子奶油麵，份量十足。" },
+      { id: "d_it5", category: "dining", subCategory: "義式/早午餐", name: "義式窯烤披薩／貳樓餐廳", cost: 480, duration: 90, distance: "all", mapQuery: "窯烤披薩", actionTip: "現烤薄皮瑪格麗特披薩搭配義大利麵一起分享。" },
+      { id: "d_it6", category: "dining", subCategory: "義式/早午餐", name: "手工生麵／義式燉飯餐酒館", cost: 460, duration: 75, distance: "all", mapQuery: "義式餐酒館", actionTip: "松露野菇燉飯與白酒蛤蜊麵，約會聚餐超適合。" },
 
-      // ==================== 【1. 吃飯料理 - 火鍋/燒肉 (5項)】 ====================
-      { id: "d_hp1", category: "dining", subCategory: "火鍋/燒肉", name: "三媽 / 老先覺 平價小火鍋", busyLevel: "fast", cost: 170, duration: 40, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "平價小火鍋", actionTip: "出餐超快，白飯冰淇淋還能免費吃！" },
-      { id: "d_hp2", category: "dining", subCategory: "火鍋/燒肉", name: "石二鍋 / 12MINI 快煮鍋", busyLevel: "medium", cost: 240, duration: 50, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "石二鍋", actionTip: "檸檬冬瓜冰沙必喝！爆香石頭鍋湯頭鮮甜。" },
-      { id: "d_hp3", category: "dining", subCategory: "火鍋/燒肉", name: "燒肉 Smile / 個人燒肉", busyLevel: "medium", cost: 380, duration: 60, distance: "all", minPeople: 1, maxPeople: 2, mapQuery: "個人燒肉", actionTip: "一個人也能大口吃燒肉！不用揪人也能爽烤。" },
-      { id: "d_hp4", category: "dining", subCategory: "火鍋/燒肉", name: "涮涮鍋／麻辣個人鍋", busyLevel: "slow", cost: 420, duration: 80, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "涮涮鍋", actionTip: "慢慢煮蔬菜與肉片，暖胃又放鬆。" },
-      { id: "d_hp5", category: "dining", subCategory: "火鍋/燒肉", name: "燒肉／火鍋吃到飽餐廳", busyLevel: "slow", cost: 699, duration: 120, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "燒肉吃到飽", actionTip: "偶爾大吃一頓犒賞自己，肉類海鮮吃到爽！" },
+      // ==================== 【1. 吃飯料理 - 火鍋/燒肉】 ====================
+      { id: "d_hp1", category: "dining", subCategory: "火鍋/燒肉", name: "三媽 / 老先覺 平價小火鍋", cost: 170, duration: 40, distance: "near", mapQuery: "平價小火鍋", actionTip: "出餐超快，白飯冰淇淋還能免費吃！" },
+      { id: "d_hp2", category: "dining", subCategory: "火鍋/燒肉", name: "石二鍋 / 12MINI 快煮鍋", cost: 240, duration: 50, distance: "near", mapQuery: "石二鍋", actionTip: "檸檬冬瓜冰沙必喝！爆香石頭鍋湯頭鮮甜。" },
+      { id: "d_hp3", category: "dining", subCategory: "火鍋/燒肉", name: "燒肉 Smile / 個人燒肉", cost: 380, duration: 60, distance: "all", mapQuery: "個人燒肉", actionTip: "一個人也能大口吃燒肉！不用揪人也能爽烤。" },
+      { id: "d_hp4", category: "dining", subCategory: "火鍋/燒肉", name: "涮涮鍋／麻辣個人鍋", cost: 420, duration: 80, distance: "near", mapQuery: "涮涮鍋", actionTip: "慢慢煮蔬菜與肉片，暖胃又放鬆。" },
+      { id: "d_hp5", category: "dining", subCategory: "火鍋/燒肉", name: "燒肉／火鍋吃到飽餐廳", cost: 699, duration: 120, distance: "all", mapQuery: "燒肉吃到飽", actionTip: "偶爾大吃一頓犒賞自己，肉類海鮮吃到爽！" },
+      { id: "d_hp6", category: "dining", subCategory: "火鍋/燒肉", name: "壽喜燒吃到飽／日式鍋物", cost: 599, duration: 90, distance: "all", mapQuery: "壽喜燒", actionTip: "鹹甜醬汁涮牛肉沾生蛋液，肉食控最愛。" },
 
-      // ==================== 【1. 吃飯料理 - 越式/南洋 (4項)】 ====================
-      { id: "d_vn1", category: "dining", subCategory: "越式/南洋", name: "越式法國麵包／生春捲", busyLevel: "fast", cost: 110, duration: 20, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "越式法國麵包", actionTip: "外酥內軟的法國麵包夾醃蘿蔔與烤肉，清爽又脆口。" },
-      { id: "d_vn2", category: "dining", subCategory: "越式/南洋", name: "清燉牛肉河粉／酸辣米線", busyLevel: "fast", cost: 150, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "越南河粉", actionTip: "擠上新鮮檸檬汁與九層塔，湯頭清甜開胃。" },
-      { id: "d_vn3", category: "dining", subCategory: "越式/南洋", name: "新加坡海南雞飯／肉骨茶", busyLevel: "medium", cost: 200, duration: 40, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "海南雞飯", actionTip: "嫩滑雞腿配雞油香飯，淋上老抽與辣椒醬超絕配。" },
-      { id: "d_vn4", category: "dining", subCategory: "越式/南洋", name: "馬來西亞叻沙／印度咖哩", busyLevel: "medium", cost: 280, duration: 55, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "叻沙 南洋料理", actionTip: "濃郁椰奶香料湯頭，感受滿滿南洋風味。" },
+      // ==================== 【1. 吃飯料理 - 越式/南洋】 ====================
+      { id: "d_vn1", category: "dining", subCategory: "越式/南洋", name: "越式法國麵包／生春捲", cost: 110, duration: 20, distance: "near", mapQuery: "越式法國麵包", actionTip: "外酥內軟的法國麵包夾醃蘿蔔與烤肉，清爽又脆口。" },
+      { id: "d_vn2", category: "dining", subCategory: "越式/南洋", name: "清燉牛肉河粉／酸辣米線", cost: 150, duration: 30, distance: "near", mapQuery: "越南河粉", actionTip: "擠上新鮮檸檬汁與九層塔，湯頭清甜開胃。" },
+      { id: "d_vn3", category: "dining", subCategory: "越式/南洋", name: "新加坡海南雞飯／肉骨茶", cost: 200, duration: 40, distance: "near", mapQuery: "海南雞飯", actionTip: "嫩滑雞腿配雞油香飯，淋上老抽與辣椒醬超絕配。" },
+      { id: "d_vn4", category: "dining", subCategory: "越式/南洋", name: "馬來西亞叻沙／印度咖哩", cost: 280, duration: 55, distance: "all", mapQuery: "叻沙 南洋料理", actionTip: "濃郁椰奶香料湯頭，感受滿滿南洋風味。" },
 
-      // ==================== 【1. 吃飯料理 - 港式茶餐廳 (4項)】 ====================
-      { id: "d_hk1", category: "dining", subCategory: "港式茶餐廳", name: "港式冰火菠蘿油＋絲襪奶茶", busyLevel: "fast", cost: 120, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "港式菠蘿油", actionTip: "微熱菠蘿包夾冰奶油，下午茶或輕食首選。" },
-      { id: "d_hk2", category: "dining", subCategory: "港式茶餐廳", name: "港式煲仔飯／干炒牛河", busyLevel: "medium", cost: 220, duration: 45, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "干炒牛河 港式", actionTip: "鍋氣十足的醬油牛河或臘味鍋巴飯！" },
-      { id: "d_hk3", category: "dining", subCategory: "港式茶餐廳", name: "點點心 / 港式茶樓飲茶", busyLevel: "slow", cost: 420, duration: 80, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "港式飲茶", actionTip: "流沙包、蝦餃、蘿蔔糕與腐皮捲一次滿足。" },
-      { id: "d_hk4", category: "dining", subCategory: "港式茶餐廳", name: "港式鮮蝦雲吞撈麵", busyLevel: "fast", cost: 170, duration: 35, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "港式雲吞麵", actionTip: "顆顆飽滿的鮮蝦雲吞配上爽脆竹昇麵。" },
+      // ==================== 【1. 吃飯料理 - 港式茶餐廳】 ====================
+      { id: "d_hk1", category: "dining", subCategory: "港式茶餐廳", name: "港式冰火菠蘿油＋絲襪奶茶", cost: 120, duration: 25, distance: "near", mapQuery: "港式菠蘿油", actionTip: "微熱菠蘿包夾冰奶油，下午茶或輕食首選。" },
+      { id: "d_hk2", category: "dining", subCategory: "港式茶餐廳", name: "港式煲仔飯／干炒牛河", cost: 220, duration: 45, distance: "near", mapQuery: "干炒牛河 港式", actionTip: "鍋氣十足的醬油牛河或臘味鍋巴飯！" },
+      { id: "d_hk3", category: "dining", subCategory: "港式茶餐廳", name: "點點心 / 港式茶樓飲茶", cost: 420, duration: 80, distance: "all", mapQuery: "港式飲茶", actionTip: "流沙包、蝦餃、蘿蔔糕與腐皮捲一次滿足。" },
+      { id: "d_hk4", category: "dining", subCategory: "港式茶餐廳", name: "港式鮮蝦雲吞撈麵", cost: 170, duration: 35, distance: "near", mapQuery: "港式雲吞麵", actionTip: "顆顆飽滿的鮮蝦雲吞配上爽脆竹昇麵。" },
 
-      // ==================== 【2. 咖啡甜點 (12項)】 ====================
-      { id: "c1", category: "cafe", subCategory: "不限時咖啡廳", name: "附近不限時有插座咖啡廳", busyLevel: "slow", cost: 200, duration: 120, distance: "near", minPeople: 1, maxPeople: 3, mapQuery: "不限時咖啡廳", actionTip: "帶上耳機或書本，找個安靜舒適的位子放鬆。" },
-      { id: "c2", category: "cafe", subCategory: "不限時咖啡廳", name: "路易莎 / 星巴克", busyLevel: "fast", cost: 130, duration: 90, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "路易莎咖啡", actionTip: "點一杯莊園美式或燕麥拿鐵，快速補充咖啡因。" },
-      { id: "c3", category: "cafe", subCategory: "手搖飲/茶館", name: "附近高評價手搖飲料店", busyLevel: "fast", cost: 75, duration: 20, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "手搖飲料", actionTip: "來一杯無糖純茶或料多珍奶，花不到 $80 就有幸福感。" },
-      { id: "c4", category: "cafe", subCategory: "手搖飲/茶館", name: "古早味紅茶冰／青草茶", busyLevel: "fast", cost: 45, duration: 15, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "紅茶冰", actionTip: "最清爽消暑的銅板價飲品！" },
-      { id: "c5", category: "cafe", subCategory: "傳統豆花/冰品", name: "附近傳統豆花／仙草冰", busyLevel: "fast", cost: 85, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "豆花", actionTip: "點一碗花生粉粿豆花或綜合嫩仙草，解暑又懷舊。" },
-      { id: "c6", category: "cafe", subCategory: "傳統豆花/冰品", name: "雪花冰／芒果牛奶冰", busyLevel: "medium", cost: 150, duration: 40, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "雪花冰", actionTip: "綿密入口即化的冰品，適合兩個人一起分享。" },
-      { id: "c7", category: "cafe", subCategory: "貓咪/寵物咖啡", name: "附近貓咪／寵物咖啡廳", busyLevel: "slow", cost: 220, duration: 90, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "貓咪咖啡廳", actionTip: "點杯飲料被可愛毛小孩療癒一整個下午！" },
-      { id: "c8", category: "cafe", subCategory: "手作甜點/蛋糕", name: "附近手作千層／蛋糕店", busyLevel: "medium", cost: 240, duration: 60, distance: "near", minPeople: 1, maxPeople: 3, mapQuery: "手作甜點 蛋糕店", actionTip: "挑一塊當季水果蛋糕或巴斯克乳酪犒賞自己。" },
-      { id: "c9", category: "cafe", subCategory: "手作甜點/蛋糕", name: "肉桂捲／可頌烘焙坊", busyLevel: "fast", cost: 130, duration: 30, distance: "near", minPeople: 1, maxPeople: 3, mapQuery: "肉桂捲 可頌", actionTip: "香氣撲鼻的剛出爐麵包甜點，外帶回家配茶超棒。" },
-      { id: "c10", category: "cafe", subCategory: "深夜咖啡廳", name: "附近深夜咖啡廳", busyLevel: "slow", cost: 200, duration: 120, distance: "all", minPeople: 1, maxPeople: 2, mapQuery: "深夜咖啡廳", actionTip: "晚上睡不著或想轉換環境，找間安靜的深夜咖啡店坐坐。" },
-      { id: "c11", category: "cafe", subCategory: "手作甜點/蛋糕", name: "便利商店聯名甜點＋咖啡", busyLevel: "fast", cost: 90, duration: 15, distance: "near", minPeople: 1, maxPeople: 2, mapQuery: "7-11", actionTip: "隨手買一個泡芙配拿鐵，最快速省錢的下午茶！" },
+      // ==================== 【2. 咖啡甜點】 ====================
+      { id: "c9", category: "cafe", subCategory: "手作甜點/蛋糕", name: "肉桂捲／可頌烘焙坊", cost: 130, duration: 30, distance: "near", mapQuery: "肉桂捲 可頌", actionTip: "香氣撲鼻的剛出爐麵包甜點，外帶回家配茶超棒。" },
+      { id: "c10", category: "cafe", subCategory: "深夜咖啡廳", name: "附近深夜咖啡廳", cost: 200, duration: 120, distance: "all", mapQuery: "深夜咖啡廳", actionTip: "晚上睡不著或想轉換環境，找間安靜的深夜咖啡店坐坐。" },
+      { id: "c11", category: "cafe", subCategory: "手作甜點/蛋糕", name: "便利商店聯名甜點＋咖啡", cost: 90, duration: 15, distance: "near", mapQuery: "7-11", actionTip: "隨手買一個泡芙配拿鐵，最快速省錢的下午茶！" },
+      { id: "c12", category: "cafe", subCategory: "不限時咖啡廳", name: "cama / 85度C 快速外帶", cost: 85, duration: 15, distance: "near", mapQuery: "cama cafe", actionTip: "現烘黑咖啡或海岩奶蓋，平價提神好選擇。" },
+      { id: "c13", category: "cafe", subCategory: "手作甜點/蛋糕", name: "日式舒芙蕾鬆餅／可麗餅", cost: 260, duration: 60, distance: "all", mapQuery: "舒芙蕾鬆餅", actionTip: "雲朵般綿密的現烤舒芙蕾，拍照跟吃都滿足。" },
+      { id: "c14", category: "cafe", subCategory: "傳統豆花/冰品", name: "車輪餅／雞蛋糕／鯛魚燒", cost: 65, duration: 15, distance: "near", mapQuery: "紅豆餅 雞蛋糕", actionTip: "剛起鍋熱呼呼的奶油或紅豆餅，散步最佳夥伴。" },
+      { id: "c15", category: "cafe", subCategory: "手搖飲/茶館", name: "精品手沖咖啡外帶吧", cost: 140, duration: 20, distance: "near", mapQuery: "手沖咖啡", actionTip: "挑一支淺焙耶加雪菲，享受果香酸甜的尾韻。" },
 
-      // ==================== 【3. 逛街購物 (10項)】 ====================
-      { id: "s1", category: "shopping", subCategory: "大型百貨公司", name: "附近大型百貨／購物中心", busyLevel: "all", cost: 0, duration: 120, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "百貨公司 購物中心", actionTip: "吹冷氣逛專櫃、順便逛逛 B2 美食街與超市挖寶。" },
-      { id: "s2", category: "shopping", subCategory: "大型百貨公司", name: "Outlet／大型商場閒晃", busyLevel: "all", cost: 0, duration: 150, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "購物商場", actionTip: "就算不買東西，Window Shopping 也很舒壓。" },
-      { id: "s3", category: "shopping", subCategory: "獨立書店/誠品", name: "誠品生活 / 附近獨立書店", busyLevel: "all", cost: 0, duration: 120, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "誠品書店", actionTip: "翻翻暢銷書、逛逛文具選物，享受安靜的閱讀氛圍。" },
-      { id: "s4", category: "shopping", subCategory: "平價快時尚", name: "NET 平價服飾門市", busyLevel: "all", cost: 500, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "NET 服飾", actionTip: "國民平價服飾，經常有紅標優惠，試穿完全無壓力。" },
-      { id: "s5", category: "shopping", subCategory: "平價快時尚", name: "UNIQLO / GU 門市", busyLevel: "all", cost: 800, duration: 90, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "UNIQLO", actionTip: "基本款百搭單品一站購足，換季補貨最方便。" },
-      { id: "s6", category: "shopping", subCategory: "日系簡約服飾", name: "附近日系簡約服飾店", busyLevel: "all", cost: 1200, duration: 60, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "日系服飾", actionTip: "逛逛日系工裝與寬鬆剪裁服飾，搭配質感生活選物。" },
-      { id: "s7", category: "shopping", subCategory: "韓系穿搭小店", name: "附近韓系服飾商圈", busyLevel: "all", cost: 700, duration: 75, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓系服飾", actionTip: "探索周邊商圈的韓系穿搭小店，尋找適合的新單品。" },
-      { id: "s8", category: "shopping", subCategory: "古著/文創選物", name: "附近古著／文創選物店", busyLevel: "all", cost: 900, duration: 60, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "古著 選物店", actionTip: "挖寶獨一無二的襯衫、丹寧外套與特色配件。" },
-      { id: "s9", category: "shopping", subCategory: "3C/生活家居賣場", name: "無印良品 / 大創 / 寶雅", busyLevel: "all", cost: 0, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "寶雅 無印良品", actionTip: "逛生活雜貨、試聞香氛精油、挑選日常補貨小物最療癒！" },
-      { id: "s10", category: "shopping", subCategory: "3C/生活家居賣場", name: "光南 / 順發 / 3C賣場逛逛", busyLevel: "all", cost: 0, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "3C賣場", actionTip: "看看最新鍵盤滑鼠、耳機與實用的文具配件。" },
+      // ==================== 【3. 逛街購物】 ====================
+      { id: "s5", category: "shopping", subCategory: "平價快時尚", name: "UNIQLO / GU 門市", cost: 800, duration: 90, distance: "all", mapQuery: "UNIQLO", actionTip: "基本款百搭單品一站購足，換季補貨最方便。" },
+      { id: "s6", category: "shopping", subCategory: "日系簡約服飾", name: "附近日系簡約服飾店", cost: 1200, duration: 60, distance: "all", mapQuery: "日系服飾", actionTip: "逛逛日系工裝與寬鬆剪裁服飾，搭配質感生活選物。" },
+      { id: "s7", category: "shopping", subCategory: "韓系穿搭小店", name: "附近韓系服飾商圈", cost: 700, duration: 75, distance: "near", mapQuery: "韓系服飾", actionTip: "探索周邊商圈的韓系穿搭小店，尋找適合的新單品。" },
+      { id: "s8", category: "shopping", subCategory: "古著/文創選物", name: "附近古著／文創選物店", cost: 900, duration: 60, distance: "all", mapQuery: "古著 選物店", actionTip: "挖寶獨一無二的襯衫、丹寧外套與特色配件。" },
+      { id: "s9", category: "shopping", subCategory: "3C/生活家居賣場", name: "無印良品 / 大創 / 寶雅", cost: 0, duration: 60, distance: "near", mapQuery: "寶雅 無印良品", actionTip: "逛生活雜貨、試聞香氛精油、挑選日常補貨小物最療癒！" },
+      { id: "s10", category: "shopping", subCategory: "3C/生活家居賣場", name: "光南 / 順發 / 3C賣場逛逛", cost: 0, duration: 60, distance: "near", mapQuery: "3C賣場", actionTip: "看看最新鍵盤滑鼠、耳機與實用的文具配件。" },
+      { id: "s11", category: "shopping", subCategory: "3C/生活家居賣場", name: "IKEA / 宜得利 家居靈感", cost: 0, duration: 90, distance: "all", mapQuery: "宜得利 IKEA", actionTip: "逛逛樣品屋找佈置靈感，順便吃一支霜淇淋。" },
+      { id: "s12", category: "shopping", subCategory: "大型百貨公司", name: "藥妝店巡禮（屈臣氏／康是美）", cost: 200, duration: 35, distance: "near", mapQuery: "康是美 屈臣氏", actionTip: "補貨面膜、護唇膏或看看新品開架彩妝。" },
+      { id: "s13", category: "shopping", subCategory: "平價快時尚", name: "ABC-Mart / 運動品牌鞋店", cost: 1500, duration: 60, distance: "all", mapQuery: "ABC-Mart", actionTip: "試穿幾雙新款球鞋或逛逛機能運動服飾。" },
+      { id: "s14", category: "shopping", subCategory: "古著/文創選物", name: "夜市／商圈街邊小物攤位", cost: 250, duration: 60, distance: "near", mapQuery: "夜市 商圈", actionTip: "邊走邊吃邊逛手機殼、飾品與平價小物。" },
 
-      // ==================== 【4. 休閒娛樂 (10項)】 ====================
-      { id: "e1", category: "entertainment", subCategory: "公園散步/野餐", name: "附近大型公園散步吹風", cost: 0, duration: 60, distance: "near", minPeople: 1, maxPeople: 8, mapQuery: "公園", actionTip: "去附近的公園走走、看看綠色植物，完全免費又舒壓。" },
-      { id: "e2", category: "entertainment", subCategory: "看電影/追劇", name: "附近電影院看場電影", cost: 320, duration: 150, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "電影院", actionTip: "搜尋你附近最近的影城時刻表，看一場口碑院線片！" },
-      { id: "e3", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "附近桌遊店／密室逃脫", cost: 250, duration: 120, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "桌遊店", actionTip: "店員會親切教學規則，數百款派對與策略桌遊任你玩。" },
-      { id: "e4", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "附近湯姆熊 / KTV / 夾娃娃", cost: 150, duration: 45, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "湯姆熊 KTV", actionTip: "換 150 元代幣挑戰投籃機、賽車或歡唱幾首歌，超紓壓。" },
-      { id: "e5", category: "entertainment", subCategory: "騎單車/運動", name: "附近河濱／運動中心動一動", cost: 50, duration: 60, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "國民運動中心", actionTip: "去附近運動中心游泳、打羽球，或租 YouBike 騎乘 30 分鐘。" },
-      { id: "e6", category: "entertainment", subCategory: "看展覽/市集", name: "附近藝文展覽／週末市集", cost: 0, duration: 90, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "藝文特區 展覽", actionTip: "逛逛免費快閃店、週末文創市集與街拍散步。" },
-      { id: "e7", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "追一集新番動畫或喜劇脫口秀", cost: 0, duration: 30, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "打開串流平台點開評分最高的一集動畫或喜劇精華，大笑放鬆 25 分鐘。" },
-      { id: "e8", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "戴耳機聽完一張完整音樂專輯", cost: 0, duration: 45, distance: "home", minPeople: 1, maxPeople: 2, actionTip: "選一張一直想聽但沒從頭聽完的專輯，關掉通知按照曲目順序聆聽。" },
-      { id: "e9", category: "entertainment", subCategory: "看電影/追劇", name: "在家重溫一部經典神作電影", cost: 0, duration: 120, distance: "home", minPeople: 1, maxPeople: 6, actionTip: "泡杯熱飲、關暗燈光，好好享受一部自己最喜歡的電影。" },
-
-      // ==================== 【5. 生活挑戰 (9項)】 ====================
-      { id: "o1", category: "others", subCategory: "城市隨機探險", name: "走一條從沒走過的巷弄散步", cost: 0, duration: 25, distance: "near", minPeople: 1, maxPeople: 3, actionTip: "出門散步時故意在平常會左轉的巷口改為右轉，探索周邊未知的小店與風景。" },
-      { id: "o2", category: "others", subCategory: "城市隨機探險", name: "搭公車到隨機一站下車探險", cost: 30, duration: 60, distance: "all", minPeople: 1, maxPeople: 2, actionTip: "跳上一班經過的公車，坐 5 站後隨意按下車鈴，看看那個街區有什麼好玩的。" },
-      { id: "o3", category: "others", subCategory: "暖心社交小互動", name: "傳訊息給半年沒聯絡的老朋友", cost: 0, duration: 10, distance: "home", minPeople: 1, maxPeople: 1, actionTip: "滑開通訊錄，找一位很久沒聊天的朋友傳句：「突然想到你，最近好嗎？」" },
-      { id: "o4", category: "others", subCategory: "暖心社交小互動", name: "買飲料時真誠讚美店員辛苦了", cost: 50, duration: 15, distance: "near", minPeople: 1, maxPeople: 2, actionTip: "結帳時看著店員的眼睛微笑說聲：「謝謝你，辛苦了！」傳遞正向能量。" },
-      { id: "o5", category: "others", subCategory: "創意塗鴉/寫作", name: "畫一幅不看紙的盲畫肖像", cost: 0, duration: 15, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "眼睛盯著鏡子裡的自己（或朋友），筆尖在紙上畫畫時絕對不能低頭看紙！" },
-      { id: "o6", category: "others", subCategory: "創意塗鴉/寫作", name: "寫一封信給一年後的自己", cost: 0, duration: 20, distance: "home", minPeople: 1, maxPeople: 1, actionTip: "在手機備忘錄寫一封給一年後自己的信，記下現在的心情與三個小願望。" },
-      { id: "o7", category: "others", subCategory: "正念感官練習", name: "拍下今天天空最特別的一朵雲", cost: 0, duration: 10, distance: "near", minPeople: 1, maxPeople: 4, actionTip: "走到戶外或陽台抬頭看看天空，拍下現在這刻的光線與雲朵形狀。" },
-      { id: "o8", category: "others", subCategory: "數位排毒儀式", name: "挑戰30分鐘完全不碰手機放空", cost: 0, duration: 30, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "把手機開勿擾模式並扣在桌上 30 分鐘，泡杯熱茶體會時間變慢的感覺。" },
-      { id: "o9", category: "others", subCategory: "老歌/書籍隨機抽", name: "閉眼從書架抽一本書翻第42頁", cost: 0, duration: 10, distance: "home", minPeople: 1, maxPeople: 2, actionTip: "隨手抽一本書直接翻到第 42 頁讀一段，看看這段文字能給你什麼靈感。" }
+      // ==================== 【4. 休閒娛樂】 ====================
+      { id: "e5", category: "entertainment", subCategory: "騎單車/運動", name: "附近河濱／運動中心動一動", cost: 50, duration: 60, distance: "near", mapQuery: "國民運動中心", actionTip: "去附近運動中心游泳、打羽球，或租 YouBike 騎乘 30 分鐘。" },
+      { id: "e6", category: "entertainment", subCategory: "看展覽/市集", name: "附近藝文展覽／週末市集", cost: 0, duration: 90, distance: "all", mapQuery: "藝文特區 展覽", actionTip: "逛逛免費快閃店、週末文創市集與街拍散步。" },
+      { id: "e7", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "追一集新番動畫或喜劇脫口秀", cost: 0, duration: 30, distance: "home", actionTip: "打開串流平台點開評分最高的一集動畫或喜劇精華，大笑放鬆 25 分鐘。" },
+      { id: "e8", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "戴耳機聽完一張完整音樂專輯", cost: 0, duration: 45, distance: "home", actionTip: "選一張一直想聽但沒從頭聽完的專輯，關掉通知按照曲目順序聆聽。" },
+      { id: "e9", category: "entertainment", subCategory: "看電影/追劇", name: "在家重溫一部經典神作電影", cost: 0, duration: 120, distance: "home", actionTip: "泡杯熱飲、關暗燈光，好好享受一部自己最喜歡的電影。" },
+      { id: "e10", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "保齡球館／撞球館／飛鏢機", cost: 200, duration: 90, distance: "all", mapQuery: "保齡球館 撞球", actionTip: "揪朋友比一場友誼賽，活動筋骨又超嗨！" },
+      { id: "e11", category: "entertainment", subCategory: "騎單車/運動", name: "爬附近親山步道／看夜景", cost: 0, duration: 90, distance: "all", mapQuery: "親山步道 觀景台", actionTip: "稍微流點汗登高望遠，心情瞬間開闊起來。" },
+      { id: "e12", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "電話亭 KTV／網咖包廂放鬆", cost: 180, duration: 60, distance: "near", mapQuery: "電話亭KTV 網咖", actionTip: "一個人也能盡情高歌幾首或打幾場遊戲。" }
     ];
 
     let state = {
@@ -772,11 +722,10 @@
       selectedSubCategories: [...CATEGORY_SCHEMA.dining.subCategories],
       
       filters: {
-        transportMode: "walking", // 'walking' | 'two_wheeler' | 'driving' | 'transit'
-        time: 120,
+        transportMode: "walking",
+        time: 999,
         budget: 500,
-        maxKm: 999, // 0=在家, 1/3/5=幾公里內, 999=不限
-        people: 1
+        maxKm: 999
       },
 
       filteredAll: [],
@@ -813,42 +762,27 @@
 
       state.selectedSubCategories = [...schema.subCategories];
 
-      if (cat === "others") {
-        state.filters.budget = 0;
-        state.filters.time = 60;
-        state.filters.maxKm = 999;
-      } else if (cat === "shopping") {
-        state.filters.budget = 1500;
-        state.filters.time = 999;
-        state.filters.maxKm = 999;
-      } else if (cat === "cafe") {
+      if (cat === "cafe") {
         state.filters.budget = 350;
-        state.filters.time = 120;
-        state.filters.maxKm = 999;
-      } else if (cat === "entertainment") {
-        state.filters.budget = 350;
-        state.filters.time = 150;
-        state.filters.maxKm = 999;
-      } else {
+      } else if (cat === "dining") {
         state.filters.budget = 500;
-        state.filters.maxKm = 999;
       }
+      state.filters.time = 999;
+      state.filters.maxKm = 999;
       document.getElementById("budgetInput").value = state.filters.budget;
 
       document.querySelectorAll(".cat-tab").forEach(tab => {
         const isCurrent = tab.dataset.cat === cat;
-        const colSpan = tab.dataset.cat === "others" ? "col-span-2 sm:col-span-1 " : "";
         tab.className = isCurrent
-          ? `cat-tab ${colSpan}py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80`
-          : `cat-tab ${colSpan}py-2 px-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition-all text-slate-500 hover:text-slate-800 hover:bg-white/50`;
+          ? "cat-tab py-2.5 px-3 rounded-xl font-black text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
+          : "cat-tab py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-all text-slate-500 hover:text-slate-800 hover:bg-white/50";
       });
 
       const timeExtra = document.getElementById("timeExtraFilter");
-      if (cat === "dining") {
-        timeExtra.classList.add("hidden");
-      } else {
-        timeExtra.classList.remove("hidden");
-      }
+      timeExtra.classList.toggle("hidden", cat === "dining");
+
+      const budgetSection = document.getElementById("budgetSection");
+      budgetSection.classList.toggle("hidden", NO_BUDGET_CATEGORIES.includes(cat));
 
       document.getElementById("wheelStageTitle").textContent = schema.title;
       document.getElementById("stepBadge").className = `w-6 h-6 rounded-lg ${theme.badgeBg} ${theme.badgeText} flex items-center justify-center text-xs font-black`;
@@ -933,6 +867,7 @@
     function setTransportMode(mode) {
       state.filters.transportMode = mode;
       syncFilterButtonsUI();
+      updatePreviewBadge();
       renderExploreSection();
     }
 
@@ -944,12 +879,12 @@
     };
 
     function estimateTravelMinutes(distanceStr) {
-      if (distanceStr === "home") return { km: 0, mins: 0, text: "在家原地" };
+      if (distanceStr === "home") return { km: 0, mins: 0, text: "原地即可進行（0 分）" };
       const km = distanceStr === "near" ? 0.8 : 2.8;
       const mode = TRANSPORT_INFO[state.filters.transportMode] || TRANSPORT_INFO.walking;
       const rawMins = Math.round((km / mode.speedKmh) * 60);
       const mins = Math.max(2, mode.gmapsMode === "transit" ? rawMins + 5 : rawMins);
-      return { km, mins, text: `${mode.icon} ${mode.label}約 ${mins} 分（${km} km內）` };
+      return { km, mins, text: `${mode.icon} ${mode.label}約 ${mins} 分抵達（${km} km內）` };
     }
 
     function setBudgetPreset(val) {
@@ -996,27 +931,24 @@
           active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
         }`;
       });
-
-      document.querySelectorAll(".f-ppl-btn").forEach(btn => {
-        const active = parseInt(btn.dataset.val) === f.people;
-        btn.className = `f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all ${
-          active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
-        }`;
-      });
     }
 
     function getFilteredList() {
       const cat = state.activeCategory;
-      const { time, budget, maxKm, people } = state.filters;
+      const { time, budget, maxKm } = state.filters;
+      const checkBudget = !NO_BUDGET_CATEGORIES.includes(cat);
 
       return ITEMS_DB.filter(item => {
         if (item.category !== cat) return false;
         if (!state.selectedSubCategories.includes(item.subCategory)) return false;
-        if (item.cost > budget) return false;
-        if (people < item.minPeople || people > item.maxPeople) return false;
-        if (cat !== "dining" && item.duration > time) return false;
+        if (checkBudget && item.cost > budget) return false;
+
+        if (cat !== "dining" && time < 999) {
+          const travelMins = estimateTravelMinutes(item.distance).mins;
+          if (travelMins > time) return false;
+        }
+
         const itemKm = item.distance === "home" ? 0 : item.distance === "near" ? 1 : 3;
-        if (maxKm === 0 && itemKm !== 0) return false;
         if (maxKm > 0 && itemKm > maxKm) return false;
         return true;
       });
@@ -1078,8 +1010,7 @@
         transportMode: state.filters.transportMode || "walking",
         time: 999,
         budget: 5000,
-        maxKm: 999,
-        people: 1
+        maxKm: 999
       };
       document.getElementById("budgetInput").value = 5000;
       renderSubCategoryPills();
@@ -1101,13 +1032,6 @@
       } else if (preset === "clothesShop") {
         switchCategory("shopping", false);
         state.selectedSubCategories = ["日系簡約服飾", "韓系穿搭小店", "平價快時尚"];
-        state.filters.budget = 1500;
-      } else if (preset === "homeChallenge") {
-        switchCategory("others", false);
-        state.selectedSubCategories = [...CATEGORY_SCHEMA.others.subCategories];
-        state.filters.time = 30;
-        state.filters.budget = 0;
-        state.filters.maxKm = 0;
       }
       document.getElementById("budgetInput").value = state.filters.budget;
       renderSubCategoryPills();
@@ -1308,6 +1232,7 @@
 
       const schema = CATEGORY_SCHEMA[state.activeCategory];
       const isDiningOrCafe = state.activeCategory === "dining" || state.activeCategory === "cafe";
+      const showCost = !NO_BUDGET_CATEGORIES.includes(state.activeCategory);
       const hasOutdoorItems = state.filteredAll.some(item => item.distance !== "home");
 
       titleEl.textContent = hasOutdoorItems 
@@ -1371,8 +1296,7 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs mb-1">
-                <span class="font-bold text-emerald-600">${costText}</span>
-                <span class="text-slate-300">·</span>
+                ${showCost ? `<span class="font-bold text-emerald-600">${costText}</span><span class="text-slate-300">·</span>` : ''}
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${item.subCategory}</span>
                 <span class="text-sky-600 font-bold">· ${estimateTravelMinutes(item.distance).text}</span>
               </div>
@@ -1417,6 +1341,8 @@
       const schema = CATEGORY_SCHEMA[item.category];
       const theme = CATEGORY_THEME[item.category];
       const isDiningOrCafe = item.category === "dining" || item.category === "cafe";
+      const showCost = !NO_BUDGET_CATEGORIES.includes(item.category);
+      const travel = estimateTravelMinutes(item.distance);
 
       document.getElementById("modalTopBanner").className = `bg-gradient-to-r ${theme.btnGradient} px-6 py-4 text-white flex items-center justify-between`;
       document.getElementById("modalCategoryBadge").textContent = `${schema.icon} ${schema.label}決定結果`;
@@ -1425,11 +1351,9 @@
 
       const subMeta = document.getElementById("modalSubMeta");
       const costLabel = item.cost === 0 ? "免費" : `約 $${item.cost}/人`;
-      subMeta.innerHTML = `
-        <span class="font-bold text-indigo-600">⏳ 約 ${item.duration} 分鐘</span>
-        <span>•</span>
-        <span class="font-bold text-emerald-600">${costLabel}</span>
-      `;
+      subMeta.innerHTML = showCost
+        ? `<span class="font-bold text-sky-600">${travel.text}</span><span>•</span><span class="font-bold text-emerald-600">${costLabel}</span>`
+        : `<span class="font-bold text-sky-600">${travel.text}</span>`;
 
       document.getElementById("modalTags").innerHTML = `
         <span class="px-2.5 py-1 rounded-lg ${theme.badgeBg} ${theme.badgeText} text-xs font-bold"># ${item.subCategory}</span>
@@ -1440,7 +1364,6 @@
       const mapWrapper = document.getElementById("modalMapWrapper");
 
       if (item.mapQuery) {
-        const travel = estimateTravelMinutes(item.distance);
         locRow.classList.remove("hidden");
         document.getElementById("modalAddress").textContent = `從「${state.locationLabel || "目前定位"}」出發：${travel.text}`;
         mapWrapper.classList.remove("hidden");

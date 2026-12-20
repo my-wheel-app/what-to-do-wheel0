@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今天做什麼？全能生活與附近探索轉盤</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      background-image: radial-gradient(#E5E7EB 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 轉盤指針微震動畫 */
+    @keyframes pointerBounce {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      50% { transform: translateX(-50%) rotate(-12deg); }
+    }
+    .pointer-tick {
+      animation: pointerBounce 0.14s ease-in-out infinite;
+    }
+
+    /* 彈窗進場動畫 */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 頂部導覽與五大活動切換列 -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 pt-3 pb-2.5">
+      <!-- 第一列：Logo 與 GPS 定位狀態 -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="brandLogo" class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white flex items-center justify-center font-black text-lg shadow-sm transition-all">
+            🎡
+          </div>
+          <div>
+            <h1 class="font-black text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
+              今天做什麼＆去哪裡？
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">細則自選・轉盤決策・依你真實定位即時導航</p>
+          </div>
+        </div>
+
+        <!-- GPS 定位按鈕與手動設定 -->
+        <div class="flex items-center gap-1.5">
+          <button id="geoBtn" onclick="requestLocation(true)" 
+            class="flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition-all active:scale-95">
+            <span id="geoIcon">📍</span>
+            <span id="geoText">定位偵測中...</span>
+          </button>
+          <button onclick="openLocationFallbackModal()" title="手動設定所在區域"
+            class="text-xs font-bold px-2.5 py-2 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-all active:scale-95">
+            ✏️ 手動區域
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二列：五大分類動態切換 Tabs -->
+      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl" aria-label="活動大類切換">
+        <button type="button" data-cat="dining" onclick="switchCategory('dining')"
+          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          <span>🍜</span><span>吃飯料理</span>
+        </button>
+        <button type="button" data-cat="cafe" onclick="switchCategory('cafe')"
+          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          <span>☕</span><span>咖啡甜點</span>
+        </button>
+        <button type="button" data-cat="shopping" onclick="switchCategory('shopping')"
+          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          <span>🛍️</span><span>逛街購物</span>
+        </button>
+        <button type="button" data-cat="entertainment" onclick="switchCategory('entertainment')"
+          class="cat-tab py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          <span>🎮</span><span>休閒娛樂</span>
+        </button>
+        <button type="button" data-cat="others" onclick="switchCategory('others')"
+          class="cat-tab col-span-2 sm:col-span-1 py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all">
+          <span>✨</span><span>生活挑戰</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要雙欄工作區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- 左側：豐富細則篩選條件面板 (佔 5 欄) -->
+    <section class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+          <span id="stepBadge" class="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-black">1</span>
+          <span id="filterPanelTitle">設定細則與篩選條件</span>
+        </h2>
+        <button onclick="resetCurrentCategoryFilters()" class="text-xs font-medium text-slate-400 hover:text-slate-700 underline underline-offset-2">
+          重設條件
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- 1. 動態細則多選區 -->
+        <div id="subCategoryBox" class="bg-orange-50/70 border border-orange-200/70 rounded-2xl p-3.5 transition-colors">
+          <div class="flex items-center justify-between mb-2">
+            <label id="subCategoryLabel" class="text-xs font-extrabold text-orange-800">
+              🍜 選擇「吃飯料理」細則
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectAllSubCategories()" class="text-[11px] font-bold text-orange-600 hover:underline">
+                全選
+              </button>
+              <span class="text-slate-300">|</span>
+              <button type="button" onclick="pickRandomSubCategory()" class="text-[11px] font-bold text-slate-600 hover:underline">
+                🎲 隨機挑一類
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="subCategoryPills"></div>
+        </div>
+
+        <!-- 2. 吃飯專屬條件 -->
+        <div id="diningExtraFilters" class="space-y-3.5">
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+              ⏳ 候位與出餐速度
+            </label>
+            <div class="grid grid-cols-2 gap-1.5" id="busyLevelGroup">
+              <button type="button" data-val="all" onclick="setFilter('busyLevel', 'all')" 
+                class="f-busy-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left">
+                🍽️ 不限速度（全部）
+              </button>
+              <button type="button" data-val="fast" onclick="setFilter('busyLevel', 'fast')" 
+                class="f-busy-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left">
+                ⚡ 極速免等（5分內）
+              </button>
+              <button type="button" data-val="medium" onclick="setFilter('busyLevel', 'medium')" 
+                class="f-busy-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left">
+                ⏱️ 稍微候位（15分內）
+              </button>
+              <button type="button" data-val="slow" onclick="setFilter('busyLevel', 'slow')" 
+                class="f-busy-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left">
+                🍲 悠閒內用／聚餐
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 非吃飯專屬條件：可用總時間 -->
+        <div id="timeExtraFilter" class="hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs sm:text-sm font-bold text-slate-700">⏳ 可用總時間上限</label>
+            <span class="text-[11px] text-slate-400">含往返與執行時間</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="actTimeGroup">
+            <button type="button" data-val="15" onclick="setFilter('time', 15)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">15分內</button>
+            <button type="button" data-val="30" onclick="setFilter('time', 30)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">30分內</button>
+            <button type="button" data-val="60" onclick="setFilter('time', 60)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">1小時</button>
+            <button type="button" data-val="120" onclick="setFilter('time', 120)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">2小時</button>
+            <button type="button" data-val="999" onclick="setFilter('time', 999)" class="f-time-btn py-2 rounded-xl text-xs font-bold border transition-all">不限</button>
+          </div>
+        </div>
+
+        <!-- 4. 預算上限 -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label class="text-xs sm:text-sm font-bold text-slate-700">💰 每人預算上限</label>
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+              <span class="text-[11px] text-slate-500">NT$</span>
+              <input type="number" id="budgetInput" value="500" min="0" max="20000" step="50"
+                class="w-16 text-right font-bold text-emerald-600 bg-transparent focus:outline-none text-xs sm:text-sm"
+                onchange="syncBudgetFromInput()" />
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="budgetGroup">
+            <button type="button" data-val="0" onclick="setBudgetPreset(0)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">🆓 免費</button>
+            <button type="button" data-val="150" onclick="setBudgetPreset(150)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$150</button>
+            <button type="button" data-val="350" onclick="setBudgetPreset(350)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$350</button>
+            <button type="button" data-val="700" onclick="setBudgetPreset(700)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">$700</button>
+            <button type="button" data-val="5000" onclick="setBudgetPreset(5000)" class="f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all">無上限</button>
+          </div>
+        </div>
+
+        <!-- 5. 距離範圍與同行人數 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">🧭 距離／地點範圍</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl" id="distanceGroup">
+              <button type="button" data-val="home" onclick="setFilter('distance', 'home')" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🏠 在家</button>
+              <button type="button" data-val="near" onclick="setFilter('distance', 'near')" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🚶 附近</button>
+              <button type="button" data-val="all" onclick="setFilter('distance', 'all')" class="f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🚇 不限</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">👥 同行人數</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl" id="peopleGroup">
+              <button type="button" data-val="1" onclick="setFilter('people', 1)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🙋 1人</button>
+              <button type="button" data-val="2" onclick="setFilter('people', 2)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">👫 2人</button>
+              <button type="button" data-val="4" onclick="setFilter('people', 4)" class="f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all">🎉 3人+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 更新轉盤按鈕 -->
+      <div class="mt-5 pt-1">
+        <button id="applyFilterBtn" onclick="applyCurrentFilters(true)" 
+          class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>更新轉盤與探索清單</span>
+          <span id="previewCountBadge" class="px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-xs font-extrabold">
+            0 項
+          </span>
+        </button>
+      </div>
+
+      <!-- 快速情境切換 -->
+      <div class="mt-4 pt-3.5 border-t border-dashed border-slate-200">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">🧪 一鍵體驗熱門情境</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="runDemoPreset('thaiKorean')" class="text-xs px-2.5 py-1.5 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 font-medium transition">
+            🍜 泰式/韓式 ($500內)
+          </button>
+          <button onclick="runDemoPreset('cafeChill')" class="text-xs px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 font-medium transition">
+            ☕ 不限時/貓咪咖啡
+          </button>
+          <button onclick="runDemoPreset('clothesShop')" class="text-xs px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-700 hover:bg-pink-100 font-medium transition">
+            🛍️ 日系/韓系買衣服
+          </button>
+          <button onclick="runDemoPreset('homeChallenge')" class="text-xs px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-medium transition">
+            ✨ 居家隨機小挑戰
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：命運轉盤 + Google Maps 探索整合區 (佔 7 欄) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      
+      <!-- 卡片 A：轉盤主舞台 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col items-center relative overflow-hidden">
+        
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+            <span id="stepBadge2" class="w-6 h-6 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-black">2</span>
+            <span id="wheelStageTitle">吃飯料理命運轉盤</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <span id="poolStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              剩餘可抽：0 / 0 項
+            </span>
+            <button id="resetPoolTopBtn" onclick="resetCurrentPool()" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+              ↻ 重置本輪
+            </button>
+          </div>
+        </div>
+
+        <!-- 情境 A：正常轉盤畫面 -->
+        <div id="wheelStage" class="w-full flex flex-col items-center py-1">
+          <div id="singleItemAlert" class="hidden mb-2 px-4 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+            💡 目前僅有 1 項符合條件，轉動後將直接為您揭曉！
+          </div>
+
+          <div id="sliceCapHint" class="hidden mb-2 text-[11px] text-slate-400">
+            * 符合項目超過 14 項，轉盤已隨機精選 14 項呈現，完整清單可於下方直接點選
+          </div>
+
+          <!-- 轉盤主體容器 -->
+          <div class="relative w-full max-w-[310px] sm:max-w-[350px] aspect-square flex items-center justify-center my-1">
+            <!-- 頂部指針 -->
+            <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+              <svg width="34" height="42" viewBox="0 0 36 44" fill="none">
+                <path d="M18 44L3.27757 18.5C-0.569348 11.8369 4.23925 3.5 11.9378 3.5H24.0622C31.7607 3.5 36.5693 11.8369 32.7224 18.5L18 44Z" fill="#E11D48"/>
+                <circle cx="18" cy="14" r="5" fill="white"/>
+              </svg>
+            </div>
+
+            <!-- 轉盤外框 -->
+            <div id="wheelOuterRing" class="w-full h-full rounded-full p-2.5 bg-gradient-to-tr from-orange-200 via-amber-100 to-rose-200 shadow-inner transition-colors">
+              <div id="wheelSpinner" class="w-full h-full rounded-full overflow-hidden shadow-md relative" style="transform: rotate(0deg);">
+                <canvas id="wheelCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- 中心 SPIN 按鈕 -->
+            <button id="centerSpinBtn" onclick="spinWheel()" 
+              class="absolute z-20 w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-white border-4 border-orange-500 shadow-xl flex flex-col items-center justify-center text-orange-600 hover:scale-105 active:scale-95 transition-all cursor-pointer group">
+              <span class="font-black text-sm sm:text-base tracking-wider">SPIN</span>
+              <span class="text-[10px] font-bold text-slate-400">點我開轉</span>
+            </button>
+          </div>
+
+          <button id="mainSpinBtn" onclick="spinWheel()" 
+            class="mt-4 w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-base sm:text-lg shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+            <span>🎯 立即抽出一個！</span>
+          </button>
+        </div>
+
+        <!-- 情境 B：0 筆符合條件 -->
+        <div id="emptyStage" class="hidden w-full py-8 px-4 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-3xl mb-3">
+            🥺
+          </div>
+          <h3 class="text-lg font-black text-slate-800 mb-1.5">目前沒有完全符合條件的選項！</h3>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mb-5 leading-relaxed">
+            試著多勾選幾個細則標籤、提高預算或放寬距離範圍，也可以直接打開 Google 地圖搜尋附近店家！
+          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="resetCurrentCategoryFilters()" 
+              class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-95">
+              ✨ 重設本分類條件
+            </button>
+            <a id="fallbackGoogleMapsBtn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
+              class="px-5 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-xs sm:text-sm transition">
+              🗺️ 直接在 Google 地圖搜尋
+            </a>
+          </div>
+        </div>
+
+        <!-- 情境 C：全部抽完 -->
+        <div id="exhaustedStage" class="hidden w-full py-8 px-4 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center text-3xl mb-3">
+            🎉
+          </div>
+          <h3 class="text-lg font-black text-slate-800 mb-1.5">本輪符合條件的項目都抽完囉！</h3>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-md mb-5 leading-relaxed">
+            你可以把剛才抽過的項目重新放回轉盤再玩一輪，或是從下方列表直接挑選導航！
+          </p>
+          <button onclick="resetCurrentPool()" 
+            class="px-6 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition active:scale-95">
+            ↻ 重新放回轉盤再抽一輪
+          </button>
+        </div>
+
+        <!-- 歷史紀錄 -->
+        <div id="historySection" class="hidden w-full mt-4 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-400">📜 本輪已抽過（重轉不會重複）：</span>
+            <span id="historyCount" class="text-xs text-slate-400">0 項</span>
+          </div>
+          <div id="historyTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 卡片 B：Google Maps 探索預覽與符合條件清單 -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-sm font-bold">🗺️</span>
+              <div>
+                <h3 id="exploreSectionTitle" class="text-base font-black text-slate-900 leading-tight">以目前定位即時搜尋周邊店家</h3>
+                <p id="locationStatusSub" class="text-[11px] text-slate-500">點擊下方卡片可直接在內嵌地圖搜尋你附近的營業中店家</p>
+              </div>
+            </div>
+            <a id="openFullGoogleMapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
+              class="text-xs font-bold px-3 py-1.5 rounded-full bg-white hover:bg-sky-50 text-sky-600 border border-sky-200 shadow-2xs flex items-center gap-1 transition">
+              <span>開啟完整 Google 地圖</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <!-- 互動式 Google Maps 內嵌預覽視窗 -->
+          <div id="embedMapContainer" class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
+            <iframe id="googleMapIframe" 
+              class="w-full h-full border-0"
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade"
+              src="about:blank">
+            </iframe>
+            <div class="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-xl shadow-md border border-slate-200/80 flex items-center gap-2 max-w-[92%]">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+              <span id="mapPreviewLabel" class="text-xs font-bold text-slate-800 truncate">正在定位您附近的符合項目...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 符合條件的選項卡片列表 -->
+        <div id="itemsCardsContainer" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 抽選結果彈跳視窗 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-pop-in relative">
+      
+      <div id="modalTopBanner" class="bg-gradient-to-r from-orange-500 to-rose-500 px-6 py-4 text-white flex items-center justify-between">
+        <span id="modalCategoryBadge" class="text-xs font-extrabold tracking-wider uppercase bg-white/20 px-2.5 py-1 rounded-full">
+          🍜 吃飯料理決定結果
+        </span>
+        <button onclick="closeResultModal()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 text-white flex items-center justify-center font-bold text-sm transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div class="mb-3">
+          <h3 id="modalActivityName" class="text-2xl font-black text-slate-900 mb-1">
+            項目名稱
+          </h3>
+          <div id="modalSubMeta" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500"></div>
+        </div>
+
+        <div id="modalTags" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 mb-4 space-y-2 text-xs sm:text-sm">
+          <div id="modalLocationRow" class="flex items-start gap-2 text-slate-700">
+            <span class="text-rose-500 shrink-0 mt-0.5">📍</span>
+            <span id="modalAddress" class="font-medium">以您目前所在位置為中心搜尋附近店家</span>
+          </div>
+          <div class="flex items-start gap-2 text-slate-700 pt-1 border-t border-slate-200/70">
+            <span class="text-amber-500 shrink-0">🚀</span>
+            <span id="modalSuggestion" class="leading-relaxed font-medium">具體行動建議內容</span>
+          </div>
+        </div>
+
+        <div id="modalMapWrapper" class="grid grid-cols-2 gap-2.5 mb-3">
+          <a id="modalMapLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="py-3 px-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <span>🧭</span>
+            <span>搜我附近店家</span>
+          </a>
+          <button type="button" onclick="previewChosenOnEmbedMap()"
+            class="py-3 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <span>🗺️</span>
+            <span>在頁面地圖查看</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <button onclick="closeResultModal()" 
+            class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-md shadow-emerald-500/20 transition active:scale-95">
+            👍 就決定是這個！
+          </button>
+          <button id="modalRespinBtn" onclick="respinFromModal()" 
+            class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm transition active:scale-95">
+            🔄 再轉一次
+          </button>
+        </div>
+
+        <p id="modalRemainingHint" class="text-center text-xs text-slate-400 mt-2.5">
+          重轉會自動排除剛抽過的項目
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手動設定定位／區域彈窗 -->
+  <div id="locationModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-pop-in relative">
+      <button onclick="closeLocationFallbackModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm transition">
+        ✕
+      </button>
+
+      <h3 class="text-lg font-black text-slate-900 mb-1 flex items-center gap-2">
+        <span>📍</span>
+        <span>設定目前所在位置</span>
+      </h3>
+      <p id="geoErrorDetail" class="text-xs text-slate-500 mb-4 leading-relaxed">
+        可直接點擊「重新嘗試自動 GPS 定位」抓取您的真實座標，或手動輸入您附近的捷運站、路名或行政區。
+      </p>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-700 mb-2">🏙️ 快速選擇區域：</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="applyManualLocation('新北市中和區', 24.9999, 121.4988)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-xs font-bold text-slate-700 text-left transition">
+            📍 新北市中和區（預設）
+          </button>
+          <button type="button" onclick="applyManualLocation('台北車站商圈', 25.0478, 121.5170)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-xs font-bold text-slate-700 text-left transition">
+            🚆 台北車站商圈
+          </button>
+          <button type="button" onclick="applyManualLocation('台中市西屯區', 24.1627, 120.6401)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-xs font-bold text-slate-700 text-left transition">
+            🌆 台中市西屯區
+          </button>
+          <button type="button" onclick="applyManualLocation('高雄市左營區', 22.6874, 120.3075)" class="py-2 px-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-xs font-bold text-slate-700 text-left transition">
+            ⚓ 高雄市左營區
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label for="customPlaceInput" class="block text-xs font-bold text-slate-700 mb-1.5">🔍 或輸入自訂地標／捷運站／路名：</label>
+        <div class="flex gap-2">
+          <input id="customPlaceInput" type="text" placeholder="例如：景安站、永安市場、逢甲..." 
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-orange-500" />
+          <button type="button" onclick="saveCustomPlaceKeyword()" 
+            class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shrink-0 transition">
+            套用地點
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+        <button type="button" onclick="retryGpsFromModal()" class="text-xs font-bold text-blue-600 hover:underline">
+          🔄 重新嘗試自動 GPS 定位
+        </button>
+        <button type="button" onclick="closeLocationFallbackModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    提示訊息
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 五大分類架構與細則定義
+    // =========================================================================
+    const CATEGORY_SCHEMA = {
+      dining: {
+        id: "dining",
+        label: "吃飯料理",
+        icon: "🍜",
+        title: "吃飯料理命運轉盤",
+        subLabel: "🍜 選擇想吃的料理細則（可單選或多選）",
+        subCategories: [
+          "泰式料理", "韓式料理", "日式拉麵/定食", "台式小吃/便當",
+          "美式漢堡", "義式/早午餐", "火鍋/燒肉", "越式/南洋", "港式茶餐廳"
+        ]
+      },
+      cafe: {
+        id: "cafe",
+        label: "咖啡甜點",
+        icon: "☕",
+        title: "咖啡甜點探索轉盤",
+        subLabel: "🍰 選擇下午茶與飲品細則",
+        subCategories: [
+          "不限時咖啡廳", "手搖飲/茶館", "手作甜點/蛋糕",
+          "傳統豆花/冰品", "貓咪/寵物咖啡", "深夜咖啡廳"
+        ]
+      },
+      shopping: {
+        id: "shopping",
+        label: "逛街購物",
+        icon: "🛍️",
+        title: "逛街買物決定轉盤",
+        subLabel: "👗 選擇逛街與購物細則",
+        subCategories: [
+          "大型百貨公司", "平價快時尚", "日系簡約服飾",
+          "韓系穿搭小店", "古著/文創選物", "3C/生活家居賣場", "獨立書店/誠品"
+        ]
+      },
+      entertainment: {
+        id: "entertainment",
+        label: "休閒娛樂",
+        icon: "🎮",
+        title: "休閒娛樂活動轉盤",
+        subLabel: "🎬 選擇放鬆娛樂細則",
+        subCategories: [
+          "看電影/追劇", "公園散步/野餐", "桌遊/密室逃脫",
+          "電動/夾娃娃/KTV", "騎單車/運動", "看展覽/市集", "居家聽歌/閱讀"
+        ]
+      },
+      others: {
+        id: "others",
+        label: "生活挑戰",
+        icon: "✨",
+        title: "隨機生活小挑戰轉盤",
+        subLabel: "🎲 選擇今日偶然靈感細則",
+        subCategories: [
+          "城市隨機探險", "暖心社交小互動", "創意塗鴉/寫作",
+          "正念感官練習", "數位排毒儀式", "老歌/書籍隨機抽"
+        ]
+      }
+    };
+
+    const CATEGORY_THEME = {
+      dining: {
+        badgeBg: "bg-orange-100", badgeText: "text-orange-700",
+        boxBg: "bg-orange-50/70", boxBorder: "border-orange-200/80",
+        pillActive: "bg-orange-500 text-white border-orange-500",
+        ringGradient: "from-orange-200 via-amber-100 to-rose-200",
+        btnGradient: "from-orange-500 to-rose-500",
+        borderAccent: "border-orange-500", textAccent: "text-orange-600",
+        wheelColors: ["#FF6B4A", "#F59E0B", "#EF4444", "#F97316", "#EC4899", "#EAB308", "#FB7185", "#D97706"]
+      },
+      cafe: {
+        badgeBg: "bg-amber-100", badgeText: "text-amber-800",
+        boxBg: "bg-amber-50/70", boxBorder: "border-amber-200/80",
+        pillActive: "bg-amber-600 text-white border-amber-600",
+        ringGradient: "from-amber-200 via-yellow-100 to-orange-200",
+        btnGradient: "from-amber-500 to-orange-500",
+        borderAccent: "border-amber-500", textAccent: "text-amber-600",
+        wheelColors: ["#D97706", "#B45309", "#F59E0B", "#EA580C", "#CA8A04", "#92400E", "#E11D48", "#0D9488"]
+      },
+      shopping: {
+        badgeBg: "bg-pink-100", badgeText: "text-pink-700",
+        boxBg: "bg-pink-50/70", boxBorder: "border-pink-200/80",
+        pillActive: "bg-pink-600 text-white border-pink-600",
+        ringGradient: "from-pink-200 via-rose-100 to-fuchsia-200",
+        btnGradient: "from-pink-500 to-rose-500",
+        borderAccent: "border-pink-500", textAccent: "text-pink-600",
+        wheelColors: ["#DB2777", "#E11D48", "#9333EA", "#F43F5E", "#EC4899", "#8B5CF6", "#D946EF", "#F97316"]
+      },
+      entertainment: {
+        badgeBg: "bg-violet-100", badgeText: "text-violet-700",
+        boxBg: "bg-violet-50/70", boxBorder: "border-violet-200/80",
+        pillActive: "bg-violet-600 text-white border-violet-600",
+        ringGradient: "from-violet-200 via-fuchsia-100 to-indigo-200",
+        btnGradient: "from-violet-600 to-indigo-600",
+        borderAccent: "border-violet-600", textAccent: "text-violet-600",
+        wheelColors: ["#7C3AED", "#6366F1", "#EC4899", "#8B5CF6", "#3B82F6", "#A855F7", "#D946EF", "#4F46E5"]
+      },
+      others: {
+        badgeBg: "bg-sky-100", badgeText: "text-sky-700",
+        boxBg: "bg-sky-50/70", boxBorder: "border-sky-200/80",
+        pillActive: "bg-sky-600 text-white border-sky-600",
+        ringGradient: "from-sky-200 via-cyan-100 to-indigo-200",
+        btnGradient: "from-sky-500 to-indigo-500",
+        borderAccent: "border-sky-500", textAccent: "text-sky-600",
+        wheelColors: ["#0284C7", "#2563EB", "#0D9488", "#6366F1", "#0891B2", "#3B82F6", "#8B5CF6", "#10B981"]
+      }
+    };
+
+    // =========================================================================
+    // 2. 動態定位資料庫（移除寫死的舊區地址，改用你當下真實位置搜尋！）
+    // =========================================================================
+    const ITEMS_DB = [
+      // ==================== 【1. 吃飯料理】 ====================
+      { id: "d1", category: "dining", subCategory: "泰式料理", name: "附近泰式打拋豬／冬蔭功", busyLevel: "medium", cost: 240, duration: 45, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "泰式料理", actionTip: "點擊導航直接幫你找出離你最近的評價優良泰式小館！" },
+      { id: "d2", category: "dining", subCategory: "泰式料理", name: "瓦城 / 泰式聚餐餐廳", busyLevel: "slow", cost: 650, duration: 90, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "泰式餐廳 聚餐", actionTip: "月亮蝦餅、綠咖哩椰汁雞超下飯，適合 2 人以上聚餐。" },
+      { id: "d4", category: "dining", subCategory: "韓式料理", name: "附近韓式豆腐鍋／拌飯", busyLevel: "medium", cost: 280, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓式料理 豆腐鍋", actionTip: "熱騰騰的豆腐鍋配小菜，一個人吃也很滿足！" },
+      { id: "d5", category: "dining", subCategory: "韓式料理", name: "起家雞 / 韓式炸雞店", busyLevel: "medium", cost: 360, duration: 60, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "韓式炸雞", actionTip: "洋釀與起司口味炸雞酥脆多汁，搭配年糕超滿足。" },
+      { id: "d7", category: "dining", subCategory: "日式拉麵/定食", name: "附近日式定食／豬排飯", busyLevel: "medium", cost: 320, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "日式定食", actionTip: "白飯味噌湯搭配現炸豬排或烤魚定食，營養均衡。" },
+      { id: "d8", category: "dining", subCategory: "日式拉麵/定食", name: "附近人氣日式拉麵", busyLevel: "slow", cost: 280, duration: 50, distance: "near", minPeople: 1, maxPeople: 2, mapQuery: "日式拉麵", actionTip: "搜尋你附近評分最高的豚骨、雞白湯或醬油拉麵店。" },
+      { id: "d9", category: "dining", subCategory: "日式拉麵/定食", name: "壽司郎 / 藏壽司 迴轉壽司", busyLevel: "medium", cost: 320, duration: 50, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "迴轉壽司", actionTip: "先用手機 APP 抽號，點幾盤鮭魚握壽司犒賞自己。" },
+      { id: "d10", category: "dining", subCategory: "台式小吃/便當", name: "附近加熱滷味／鹹酥雞", busyLevel: "fast", cost: 140, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "滷味", actionTip: "夾兩份青菜、王子麵與豆皮，加蔥花與辣醬出餐極快！" },
+      { id: "d11", category: "dining", subCategory: "台式小吃/便當", name: "古早味乾麵與黑白切", busyLevel: "fast", cost: 110, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "乾麵 黑白切", actionTip: "一碗招牌乾麵配嘴邊肉與燙青菜，快速完食零負擔。" },
+      { id: "d12", category: "dining", subCategory: "台式小吃/便當", name: "燒臘便當／雞腿飯", busyLevel: "fast", cost: 130, duration: 25, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "燒臘便當", actionTip: "快速外帶或內用一份三寶飯或炸雞腿便當，飽足感滿分。" },
+      { id: "d13", category: "dining", subCategory: "美式漢堡", name: "附近美式漢堡餐酒館", busyLevel: "medium", cost: 340, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "美式漢堡", actionTip: "厚實多汁的手打牛肉漢堡，搭配現炸薯條與冰飲。" },
+      { id: "d14", category: "dining", subCategory: "美式漢堡", name: "摩斯 / 麥當勞 速食餐", busyLevel: "fast", cost: 165, duration: 25, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "麥當勞", actionTip: "手機預點或點餐機直接下單，完全免排隊快速補充能量。" },
+      { id: "d15", category: "dining", subCategory: "義式/早午餐", name: "附近義大利麵／早午餐", busyLevel: "slow", cost: 380, duration: 75, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "義大利麵 早午餐", actionTip: "搜尋你附近氣氛舒適的早午餐與義大利麵小店。" },
+      { id: "d16", category: "dining", subCategory: "火鍋/燒肉", name: "附近平價小火鍋／石二鍋", busyLevel: "medium", cost: 280, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "火鍋 小火鍋", actionTip: "暖胃又滿足！喝點熱湯配自己喜歡的沾醬最舒服。" },
+      { id: "d17", category: "dining", subCategory: "越式/南洋", name: "附近越式牛肉河粉", busyLevel: "fast", cost: 160, duration: 35, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "越南河粉", actionTip: "清燉牛肉河粉擠上新鮮檸檬汁與九層塔，酸爽開胃。" },
+      { id: "d18", category: "dining", subCategory: "港式茶餐廳", name: "附近港式茶餐廳", busyLevel: "medium", cost: 260, duration: 50, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "港式茶餐廳", actionTip: "必點干炒牛河、冰火菠蘿油與絲襪奶茶。" },
+
+      // ==================== 【2. 咖啡甜點】 ====================
+      { id: "c1", category: "cafe", subCategory: "不限時咖啡廳", name: "附近不限時有插座咖啡廳", busyLevel: "slow", cost: 200, duration: 120, distance: "near", minPeople: 1, maxPeople: 3, mapQuery: "不限時咖啡廳", actionTip: "帶上耳機或書本，找個安靜舒適的位子放鬆整個下午。" },
+      { id: "c2", category: "cafe", subCategory: "不限時咖啡廳", name: "路易莎 / 星巴克", busyLevel: "fast", cost: 130, duration: 90, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "路易莎咖啡", actionTip: "點一杯莊園美式或燕麥拿鐵，快速補充咖啡因。" },
+      { id: "c3", category: "cafe", subCategory: "手搖飲/茶館", name: "附近高評價手搖飲料店", busyLevel: "fast", cost: 75, duration: 20, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "手搖飲料", actionTip: "來一杯無糖純茶或料多珍奶，花不到 $80 就有滿滿幸福感。" },
+      { id: "c4", category: "cafe", subCategory: "傳統豆花/冰品", name: "附近傳統豆花／仙草冰", busyLevel: "fast", cost: 90, duration: 30, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "豆花 冰品", actionTip: "點一碗花生粉粿豆花或綜合冰，解暑又懷舊。" },
+      { id: "c5", category: "cafe", subCategory: "貓咪/寵物咖啡", name: "附近貓咪／寵物咖啡廳", busyLevel: "slow", cost: 220, duration: 90, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "貓咪咖啡廳", actionTip: "點杯飲料被可愛毛小孩療癒一整個下午！" },
+      { id: "c6", category: "cafe", subCategory: "手作甜點/蛋糕", name: "附近手作千層／蛋糕店", busyLevel: "medium", cost: 250, duration: 60, distance: "near", minPeople: 1, maxPeople: 3, mapQuery: "手作甜點 蛋糕店", actionTip: "挑一塊當季水果蛋糕或肉桂捲犒賞今天辛苦的自己。" },
+      { id: "c7", category: "cafe", subCategory: "深夜咖啡廳", name: "附近深夜咖啡廳", busyLevel: "slow", cost: 200, duration: 120, distance: "all", minPeople: 1, maxPeople: 2, mapQuery: "深夜咖啡廳", actionTip: "晚上睡不著或想轉換環境，找間安靜的深夜咖啡店坐坐。" },
+
+      // ==================== 【3. 逛街購物】 ====================
+      { id: "s1", category: "shopping", subCategory: "大型百貨公司", name: "附近大型百貨／購物中心", busyLevel: "all", cost: 0, duration: 120, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "百貨公司 購物中心", actionTip: "吹冷氣逛專櫃、順便逛逛 B2 美食街與超市挖寶。" },
+      { id: "s3", category: "shopping", subCategory: "獨立書店/誠品", name: "誠品生活 / 附近獨立書店", busyLevel: "all", cost: 0, duration: 120, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "誠品書店", actionTip: "翻翻暢銷書、逛逛文具選物，享受安靜的閱讀氛圍。" },
+      { id: "s4", category: "shopping", subCategory: "平價快時尚", name: "NET 平價服飾門市", busyLevel: "all", cost: 500, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "NET 服飾", actionTip: "國民平價服飾，經常有紅標優惠，試穿完全無壓力。" },
+      { id: "s5", category: "shopping", subCategory: "平價快時尚", name: "UNIQLO / GU 門市", busyLevel: "all", cost: 800, duration: 90, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "UNIQLO", actionTip: "基本款百搭單品一站購足，換季補貨最方便。" },
+      { id: "s6", category: "shopping", subCategory: "日系簡約服飾", name: "附近日系簡約服飾店", busyLevel: "all", cost: 1200, duration: 60, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "日系服飾", actionTip: "逛逛日系工裝與寬鬆剪裁服飾，搭配質感生活選物。" },
+      { id: "s7", category: "shopping", subCategory: "韓系穿搭小店", name: "附近韓系服飾商圈", busyLevel: "all", cost: 700, duration: 75, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "韓系服飾", actionTip: "探索周邊商圈的韓系穿搭小店，尋找適合的新單品。" },
+      { id: "s8", category: "shopping", subCategory: "古著/文創選物", name: "附近古著／文創選物店", busyLevel: "all", cost: 900, duration: 60, distance: "all", minPeople: 1, maxPeople: 3, mapQuery: "古著 選物店", actionTip: "挖寶獨一無二的襯衫、丹寧外套與特色配件。" },
+      { id: "s9", category: "shopping", subCategory: "3C/生活家居賣場", name: "無印良品 / 大創 / 寶雅", busyLevel: "all", cost: 0, duration: 60, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "無印良品 寶雅", actionTip: "逛生活雜貨、試聞香氛精油、挑選日常補貨小物最療癒！" },
+
+      // ==================== 【4. 休閒娛樂】 ====================
+      { id: "e1", category: "entertainment", subCategory: "公園散步/野餐", name: "附近大型公園散步吹風", cost: 0, duration: 60, distance: "near", minPeople: 1, maxPeople: 8, mapQuery: "公園", actionTip: "去附近的公園走走、看看綠色植物，完全免費又舒壓。" },
+      { id: "e2", category: "entertainment", subCategory: "看電影/追劇", name: "附近電影院看場電影", cost: 320, duration: 150, distance: "all", minPeople: 1, maxPeople: 6, mapQuery: "電影院", actionTip: "搜尋你附近最近的影城時刻表，看一場口碑院線片！" },
+      { id: "e3", category: "entertainment", subCategory: "桌遊/密室逃脫", name: "附近桌遊店／密室逃脫", cost: 250, duration: 120, distance: "all", minPeople: 2, maxPeople: 8, mapQuery: "桌遊店", actionTip: "店員會親切教學規則，數百款派對與策略桌遊任你玩。" },
+      { id: "e4", category: "entertainment", subCategory: "電動/夾娃娃/KTV", name: "附近湯姆熊 / KTV / 夾娃娃", cost: 150, duration: 45, distance: "near", minPeople: 1, maxPeople: 4, mapQuery: "湯姆熊 KTV", actionTip: "換 150 元代幣挑戰投籃機、賽車或歡唱幾首歌，超紓壓。" },
+      { id: "e5", category: "entertainment", subCategory: "騎單車/運動", name: "附近河濱／運動中心動一動", cost: 50, duration: 60, distance: "near", minPeople: 1, maxPeople: 6, mapQuery: "國民運動中心", actionTip: "去附近運動中心游泳、打羽球，或租 YouBike 騎乘 30 分鐘。" },
+      { id: "e6", category: "entertainment", subCategory: "看展覽/市集", name: "附近藝文展覽／週末市集", cost: 0, duration: 90, distance: "all", minPeople: 1, maxPeople: 4, mapQuery: "藝文特區 展覽", actionTip: "逛逛免費快閃店、週末文創市集與街拍散步。" },
+      { id: "e7", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "追一集新番動畫或喜劇脫口秀", cost: 0, duration: 30, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "打開串流平台點開評分最高的一集動畫或喜劇精華，大笑放鬆 25 分鐘。" },
+      { id: "e8", category: "entertainment", subCategory: "居家聽歌/閱讀", name: "戴耳機聽完一張完整音樂專輯", cost: 0, duration: 45, distance: "home", minPeople: 1, maxPeople: 2, actionTip: "選一張一直想聽但沒從頭聽完的專輯，關掉通知按照曲目順序聆聽。" },
+
+      // ==================== 【5. 生活挑戰】 ====================
+      { id: "o1", category: "others", subCategory: "城市隨機探險", name: "走一條從沒走過的巷弄散步", cost: 0, duration: 25, distance: "near", minPeople: 1, maxPeople: 3, actionTip: "出門散步時故意在平常會左轉的巷口改為右轉，探索周邊未知的小店與風景。" },
+      { id: "o2", category: "others", subCategory: "城市隨機探險", name: "搭公車到隨機一站下車探險", cost: 30, duration: 60, distance: "all", minPeople: 1, maxPeople: 2, actionTip: "跳上一班經過的公車，坐 5 站後隨意按下車鈴，看看那個街區有什麼好玩的。" },
+      { id: "o3", category: "others", subCategory: "暖心社交小互動", name: "傳訊息給半年沒聯絡的老朋友", cost: 0, duration: 10, distance: "home", minPeople: 1, maxPeople: 1, actionTip: "滑開通訊錄，找一位很久沒聊天的朋友傳句：「突然想到你，最近好嗎？」" },
+      { id: "o4", category: "others", subCategory: "暖心社交小互動", name: "買飲料時真誠讚美店員辛苦了", cost: 50, duration: 15, distance: "near", minPeople: 1, maxPeople: 2, actionTip: "結帳時看著店員的眼睛微笑說聲：「謝謝你，辛苦了！」傳遞正向能量。" },
+      { id: "o5", category: "others", subCategory: "創意塗鴉/寫作", name: "畫一幅不看紙的盲畫肖像", cost: 0, duration: 15, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "眼睛盯著鏡子裡的自己（或朋友），筆尖在紙上畫畫時絕對不能低頭看紙！" },
+      { id: "o6", category: "others", subCategory: "創意塗鴉/寫作", name: "寫一封信給一年後的自己", cost: 0, duration: 20, distance: "home", minPeople: 1, maxPeople: 1, actionTip: "在手機備忘錄寫一封給一年後自己的信，記下現在的心情與三個小願望。" },
+      { id: "o7", category: "others", subCategory: "正念感官練習", name: "拍下今天天空最特別的一朵雲", cost: 0, duration: 10, distance: "near", minPeople: 1, maxPeople: 4, actionTip: "走到戶外或陽台抬頭看看天空，拍下現在這刻的光線與雲朵形狀。" },
+      { id: "o8", category: "others", subCategory: "數位排毒儀式", name: "挑戰30分鐘完全不碰手機放空", cost: 0, duration: 30, distance: "home", minPeople: 1, maxPeople: 4, actionTip: "把手機開勿擾模式並扣在桌上 30 分鐘，泡杯熱茶體會時間變慢的感覺。" },
+      { id: "o9", category: "others", subCategory: "老歌/書籍隨機抽", name: "閉眼從書架抽一本書翻第42頁", cost: 0, duration: 10, distance: "home", minPeople: 1, maxPeople: 2, actionTip: "隨手抽一本書直接翻到第 42 頁讀一段，看看這段文字能給你什麼靈感。" }
+    ];
+
+    // =========================================================================
+    // 3. 應用程式狀態 (預設改為新北市中和區座標)
+    // =========================================================================
+    let state = {
+      activeCategory: "dining",
+      selectedSubCategories: [...CATEGORY_SCHEMA.dining.subCategories],
+      
+      filters: {
+        busyLevel: "all",
+        time: 120,
+        budget: 500,
+        distance: "all",
+        people: 1
+      },
+
+      filteredAll: [],
+      availablePool: [],
+      wheelSlices: [],
+      drawnHistory: [],
+      currentDrawn: null,
+      activePreviewItem: null,
+
+      isSpinning: false,
+      currentRotation: 0,
+      userCoords: { lat: "24.99990", lng: "121.49880" },
+      locationMode: "fallback_default", // 'auto' | 'manual_coords' | 'manual_keyword' | 'fallback_default'
+      locationLabel: "新北市中和區"
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      requestLocation(false);
+      switchCategory("dining", false);
+
+      window.addEventListener("resize", () => {
+        if (state.wheelSlices.length > 0) {
+          drawWheelCanvas();
+        }
+      });
+    });
+
+    function switchCategory(cat, showToastMsg = true) {
+      if (state.isSpinning) return;
+      state.activeCategory = cat;
+
+      const schema = CATEGORY_SCHEMA[cat];
+      const theme = CATEGORY_THEME[cat];
+
+      state.selectedSubCategories = [...schema.subCategories];
+
+      if (cat === "others") {
+        state.filters.budget = 0;
+        state.filters.time = 60;
+        state.filters.distance = "all";
+      } else if (cat === "shopping") {
+        state.filters.budget = 1500;
+        state.filters.time = 999;
+        state.filters.distance = "all";
+      } else if (cat === "cafe") {
+        state.filters.budget = 350;
+        state.filters.time = 120;
+        state.filters.distance = "all";
+      } else if (cat === "entertainment") {
+        state.filters.budget = 350;
+        state.filters.time = 150;
+        state.filters.distance = "all";
+      } else {
+        state.filters.budget = 500;
+        state.filters.busyLevel = "all";
+        state.filters.distance = "all";
+      }
+      document.getElementById("budgetInput").value = state.filters.budget;
+
+      document.querySelectorAll(".cat-tab").forEach(tab => {
+        const isCurrent = tab.dataset.cat === cat;
+        const colSpan = tab.dataset.cat === "others" ? "col-span-2 sm:col-span-1 " : "";
+        tab.className = isCurrent
+          ? `cat-tab ${colSpan}py-2 px-2 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1 transition-all bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80`
+          : `cat-tab ${colSpan}py-2 px-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1 transition-all text-slate-500 hover:text-slate-800 hover:bg-white/50`;
+      });
+
+      const diningExtra = document.getElementById("diningExtraFilters");
+      const timeExtra = document.getElementById("timeExtraFilter");
+      if (cat === "dining") {
+        diningExtra.classList.remove("hidden");
+        timeExtra.classList.add("hidden");
+      } else {
+        diningExtra.classList.add("hidden");
+        timeExtra.classList.remove("hidden");
+      }
+
+      document.getElementById("wheelStageTitle").textContent = schema.title;
+      document.getElementById("stepBadge").className = `w-6 h-6 rounded-lg ${theme.badgeBg} ${theme.badgeText} flex items-center justify-center text-xs font-black`;
+      document.getElementById("stepBadge2").className = `w-6 h-6 rounded-lg ${theme.badgeBg} ${theme.badgeText} flex items-center justify-center text-xs font-black`;
+      document.getElementById("subCategoryBox").className = `${theme.boxBg} border ${theme.boxBorder} rounded-2xl p-3.5 transition-colors`;
+      document.getElementById("wheelOuterRing").className = `w-full h-full rounded-full p-2.5 bg-gradient-to-tr ${theme.ringGradient} shadow-inner transition-colors`;
+      document.getElementById("centerSpinBtn").className = `absolute z-20 w-18 h-18 sm:w-22 sm:h-22 rounded-full bg-white border-4 ${theme.borderAccent} shadow-xl flex flex-col items-center justify-center ${theme.textAccent} hover:scale-105 active:scale-95 transition-all cursor-pointer group`;
+      document.getElementById("mainSpinBtn").className = `mt-4 w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r ${theme.btnGradient} text-white font-black text-base sm:text-lg shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2`;
+
+      renderSubCategoryPills();
+      syncFilterButtonsUI();
+      applyCurrentFilters(false);
+
+      if (showToastMsg) {
+        showToast(`已切換至「${schema.icon} ${schema.label}」`);
+      }
+    }
+
+    function renderSubCategoryPills() {
+      const schema = CATEGORY_SCHEMA[state.activeCategory];
+      const theme = CATEGORY_THEME[state.activeCategory];
+
+      document.getElementById("subCategoryLabel").textContent = schema.subLabel;
+      const container = document.getElementById("subCategoryPills");
+
+      container.innerHTML = schema.subCategories.map(sub => {
+        const isSelected = state.selectedSubCategories.includes(sub);
+        return `
+          <button type="button" onclick="toggleSubCategory('${sub}')"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+              isSelected 
+                ? `${theme.pillActive} shadow-2xs` 
+                : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
+            }">
+            ${isSelected ? "✓ " : ""}${sub}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleSubCategory(sub) {
+      const allSubs = CATEGORY_SCHEMA[state.activeCategory].subCategories;
+      const idx = state.selectedSubCategories.indexOf(sub);
+
+      if (idx > -1) {
+        if (state.selectedSubCategories.length === allSubs.length) {
+          state.selectedSubCategories = [sub];
+        } else if (state.selectedSubCategories.length > 1) {
+          state.selectedSubCategories.splice(idx, 1);
+        } else {
+          showToast("至少需保留一項細則，或點擊右上角「全選」");
+          return;
+        }
+      } else {
+        state.selectedSubCategories.push(sub);
+      }
+      renderSubCategoryPills();
+      updatePreviewBadge();
+    }
+
+    function selectAllSubCategories() {
+      state.selectedSubCategories = [...CATEGORY_SCHEMA[state.activeCategory].subCategories];
+      renderSubCategoryPills();
+      updatePreviewBadge();
+    }
+
+    function pickRandomSubCategory() {
+      const allSubs = CATEGORY_SCHEMA[state.activeCategory].subCategories;
+      const randomOne = allSubs[Math.floor(Math.random() * allSubs.length)];
+      state.selectedSubCategories = [randomOne];
+      renderSubCategoryPills();
+      updatePreviewBadge();
+      showToast(`🎲 已隨機鎖定細則：「${randomOne}」`);
+    }
+
+    function setFilter(key, val) {
+      state.filters[key] = val;
+      syncFilterButtonsUI();
+      updatePreviewBadge();
+    }
+
+    function setBudgetPreset(val) {
+      state.filters.budget = val;
+      document.getElementById("budgetInput").value = val;
+      syncFilterButtonsUI();
+      updatePreviewBadge();
+    }
+
+    function syncBudgetFromInput() {
+      const raw = parseInt(document.getElementById("budgetInput").value);
+      state.filters.budget = isNaN(raw) ? 0 : Math.max(0, raw);
+      syncFilterButtonsUI();
+      updatePreviewBadge();
+    }
+
+    function syncFilterButtonsUI() {
+      const f = state.filters;
+
+      document.querySelectorAll(".f-busy-btn").forEach(btn => {
+        const active = btn.dataset.val === f.busyLevel;
+        btn.className = `f-busy-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left ${
+          active ? "bg-orange-500 text-white border-orange-500 shadow-2xs" : "bg-white text-slate-600 border-slate-200 hover:border-orange-300"
+        }`;
+      });
+
+      document.querySelectorAll(".f-time-btn").forEach(btn => {
+        const active = parseInt(btn.dataset.val) === f.time;
+        btn.className = `f-time-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+          active ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300"
+        }`;
+      });
+
+      document.querySelectorAll(".f-bud-btn").forEach(btn => {
+        const active = parseInt(btn.dataset.val) === f.budget;
+        btn.className = `f-bud-btn py-2 rounded-xl text-xs font-bold border transition-all ${
+          active ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs" : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
+        }`;
+      });
+
+      document.querySelectorAll(".f-dist-btn").forEach(btn => {
+        const active = btn.dataset.val === f.distance;
+        btn.className = `f-dist-btn py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+          active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+
+      document.querySelectorAll(".f-ppl-btn").forEach(btn => {
+        const active = parseInt(btn.dataset.val) === f.people;
+        btn.className = `f-ppl-btn py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+          active ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+    }
+
+    function getFilteredList() {
+      const cat = state.activeCategory;
+      const { busyLevel, time, budget, distance, people } = state.filters;
+
+      return ITEMS_DB.filter(item => {
+        if (item.category !== cat) return false;
+        if (!state.selectedSubCategories.includes(item.subCategory)) return false;
+        if (item.cost > budget) return false;
+        if (people < item.minPeople || people > item.maxPeople) return false;
+        if (cat === "dining" && busyLevel !== "all" && item.busyLevel !== busyLevel) return false;
+        if (cat !== "dining" && item.duration > time) return false;
+        if (distance === "home" && item.distance !== "home") return false;
+        if (distance === "near" && item.distance === "all") return false;
+        return true;
+      });
+    }
+
+    function updatePreviewBadge() {
+      const count = getFilteredList().length;
+      const badge = document.getElementById("previewCountBadge");
+      badge.textContent = `符合 ${count} 項`;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+        count === 0 ? "bg-rose-500 text-white" : "bg-orange-500 text-white"
+      }`;
+    }
+
+    function applyCurrentFilters(showNotification = true) {
+      if (state.isSpinning) return;
+
+      const matched = getFilteredList();
+      state.filteredAll = [...matched];
+      state.availablePool = [...matched];
+      state.drawnHistory = [];
+      state.currentDrawn = null;
+
+      const firstPlace = matched.find(m => m.mapQuery);
+      state.activePreviewItem = firstPlace || (matched.length > 0 ? matched[0] : null);
+
+      state.currentRotation = 0;
+      const spinner = document.getElementById("wheelSpinner");
+      spinner.style.transition = "none";
+      spinner.style.transform = "rotate(0deg)";
+
+      updatePreviewBadge();
+      renderStage();
+      renderExploreSection();
+
+      if (showNotification) {
+        showToast(`已更新轉盤！找到 ${matched.length} 項符合條件`);
+      }
+    }
+
+    function resetCurrentPool() {
+      if (state.isSpinning) return;
+      state.availablePool = [...state.filteredAll];
+      state.drawnHistory = [];
+      state.currentRotation = 0;
+
+      const spinner = document.getElementById("wheelSpinner");
+      spinner.style.transition = "none";
+      spinner.style.transform = "rotate(0deg)";
+
+      renderStage();
+      renderExploreSection();
+      showToast("已重置本輪轉盤，全部符合選項都回來囉！");
+    }
+
+    function resetCurrentCategoryFilters() {
+      state.selectedSubCategories = [...CATEGORY_SCHEMA[state.activeCategory].subCategories];
+      state.filters = {
+        busyLevel: "all",
+        time: 999,
+        budget: 5000,
+        distance: "all",
+        people: 1
+      };
+      document.getElementById("budgetInput").value = 5000;
+      renderSubCategoryPills();
+      syncFilterButtonsUI();
+      applyCurrentFilters(true);
+    }
+
+    function runDemoPreset(preset) {
+      if (state.isSpinning) return;
+      if (preset === "thaiKorean") {
+        switchCategory("dining", false);
+        state.selectedSubCategories = ["泰式料理", "韓式料理"];
+        state.filters.budget = 500;
+        state.filters.busyLevel = "all";
+        state.filters.distance = "all";
+      } else if (preset === "cafeChill") {
+        switchCategory("cafe", false);
+        state.selectedSubCategories = ["不限時咖啡廳", "貓咪/寵物咖啡"];
+        state.filters.budget = 350;
+      } else if (preset === "clothesShop") {
+        switchCategory("shopping", false);
+        state.selectedSubCategories = ["日系簡約服飾", "韓系穿搭小店", "平價快時尚"];
+        state.filters.budget = 1500;
+      } else if (preset === "homeChallenge") {
+        switchCategory("others", false);
+        state.selectedSubCategories = [...CATEGORY_SCHEMA.others.subCategories];
+        state.filters.time = 30;
+        state.filters.budget = 0;
+        state.filters.distance = "home";
+      }
+      document.getElementById("budgetInput").value = state.filters.budget;
+      renderSubCategoryPills();
+      syncFilterButtonsUI();
+      applyCurrentFilters(true);
+    }
+
+    function renderStage() {
+      const wheelStage = document.getElementById("wheelStage");
+      const emptyStage = document.getElementById("emptyStage");
+      const exhaustedStage = document.getElementById("exhaustedStage");
+      const singleAlert = document.getElementById("singleItemAlert");
+      const sliceCapHint = document.getElementById("sliceCapHint");
+      const poolBadge = document.getElementById("poolStatusBadge");
+      const resetTopBtn = document.getElementById("resetPoolTopBtn");
+
+      const total = state.filteredAll.length;
+      const remaining = state.availablePool.length;
+
+      poolBadge.textContent = `剩餘可抽：${remaining} / ${total} 項`;
+      resetTopBtn.classList.toggle("hidden", !(state.drawnHistory.length > 0 && remaining > 0));
+
+      renderHistory();
+
+      if (total === 0) {
+        wheelStage.classList.add("hidden");
+        exhaustedStage.classList.add("hidden");
+        emptyStage.classList.remove("hidden");
+        const schema = CATEGORY_SCHEMA[state.activeCategory];
+        const kw = state.selectedSubCategories[0] || schema.label;
+        document.getElementById("fallbackGoogleMapsBtn").href = buildGoogleMapsUrl(kw, true);
+        return;
+      }
+
+      if (remaining === 0) {
+        wheelStage.classList.add("hidden");
+        emptyStage.classList.add("hidden");
+        exhaustedStage.classList.remove("hidden");
+        return;
+      }
+
+      emptyStage.classList.add("hidden");
+      exhaustedStage.classList.add("hidden");
+      wheelStage.classList.remove("hidden");
+
+      if (remaining > 14) {
+        const shuffled = [...state.availablePool].sort(() => Math.random() - 0.5);
+        state.wheelSlices = shuffled.slice(0, 14);
+        sliceCapHint.classList.remove("hidden");
+      } else {
+        state.wheelSlices = [...state.availablePool];
+        sliceCapHint.classList.add("hidden");
+      }
+
+      singleAlert.classList.toggle("hidden", remaining !== 1);
+      drawWheelCanvas();
+    }
+
+    function drawWheelCanvas() {
+      const canvas = document.getElementById("wheelCanvas");
+      const container = canvas.parentElement;
+      const size = container.clientWidth;
+      if (size === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const centerX = size / 2;
+      const centerY = size / 2;
+      const radius = size / 2;
+      const items = state.wheelSlices;
+      const count = items.length;
+      const arc = (2 * Math.PI) / count;
+      const palette = CATEGORY_THEME[state.activeCategory].wheelColors;
+
+      ctx.clearRect(0, 0, size, size);
+      const startOffset = -Math.PI / 2;
+
+      items.forEach((item, i) => {
+        const angle = startOffset + i * arc;
+        const color = palette[i % palette.length];
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, angle, angle + arc);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+
+        if (count > 1) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FFFFFF";
+
+        const fontSize = count <= 4 ? 14 : count <= 8 ? 12.5 : count <= 12 ? 11 : 10;
+        ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowBlur = 3;
+
+        const textRadius = radius - 16;
+        let label = item.name;
+        if (label.length > 8) {
+          label = label.slice(0, 7) + "…";
+        }
+        ctx.fillText(label, textRadius, fontSize / 3);
+        ctx.restore();
+      });
+    }
+
+    function spinWheel() {
+      if (state.isSpinning || state.wheelSlices.length === 0) return;
+
+      state.isSpinning = true;
+      const pointer = document.getElementById("wheelPointer");
+      pointer.classList.add("pointer-tick");
+
+      const slices = state.wheelSlices;
+      const count = slices.length;
+      const chosenSliceIndex = Math.floor(Math.random() * count);
+      const chosenItem = slices[chosenSliceIndex];
+
+      const sliceDeg = 360 / count;
+      const targetSectorCenter = (chosenSliceIndex + 0.5) * sliceDeg;
+      const desiredNormalizedAngle = (360 - targetSectorCenter) % 360;
+      const jitter = (Math.random() - 0.5) * (sliceDeg * 0.38);
+
+      const currentNormalized = ((state.currentRotation % 360) + 360) % 360;
+      const delta = (desiredNormalizedAngle - currentNormalized + jitter + 360) % 360;
+
+      state.currentRotation += 360 * 5 + delta;
+
+      const spinner = document.getElementById("wheelSpinner");
+      spinner.style.transition = "transform 3.2s cubic-bezier(0.15, 0.88, 0.25, 1)";
+      spinner.style.transform = `rotate(${state.currentRotation}deg)`;
+
+      setTimeout(() => {
+        state.isSpinning = false;
+        pointer.classList.remove("pointer-tick");
+
+        const poolIdx = state.availablePool.findIndex(x => x.id === chosenItem.id);
+        if (poolIdx !== -1) {
+          state.availablePool.splice(poolIdx, 1);
+        }
+        state.drawnHistory.push(chosenItem);
+        state.currentDrawn = chosenItem;
+        if (chosenItem.mapQuery) {
+          state.activePreviewItem = chosenItem;
+        }
+
+        if (state.availablePool.length > 0) {
+          state.currentRotation = 0;
+          spinner.style.transition = "none";
+          spinner.style.transform = "rotate(0deg)";
+        }
+
+        renderStage();
+        renderExploreSection();
+        openResultModal(chosenItem);
+      }, 3250);
+    }
+
+    // =========================================================================
+    // 8. Google Maps 搜尋與內嵌地圖（真正綁定你的 GPS 座標！）
+    // =========================================================================
+    function buildGoogleMapsUrl(queryText, filterOpenNow = false) {
+      let finalQuery = queryText;
+      if (filterOpenNow && !finalQuery.includes("營業中")) {
+        finalQuery = `${finalQuery} 營業中`;
+      }
+      if (state.locationMode === "manual_keyword" && state.locationLabel) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(state.locationLabel + "附近 " + finalQuery)}`;
+      }
+      // 直接帶入真實 GPS 經緯度作為搜尋中心
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(finalQuery)}&center=${state.userCoords.lat},${state.userCoords.lng}`;
+    }
+
+    function buildEmbedMapUrl(queryText) {
+      const q = state.locationMode === "manual_keyword" && state.locationLabel
+        ? `${state.locationLabel} ${queryText}`
+        : queryText;
+      // 使用 sll 與 q 參數將內嵌地圖直接鎖定在你的真實經緯度周邊
+      return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&sll=${state.userCoords.lat},${state.userCoords.lng}&ll=${state.userCoords.lat},${state.userCoords.lng}&z=14&ie=UTF8&iwloc=&output=embed`;
+    }
+
+    function renderExploreSection() {
+      const container = document.getElementById("itemsCardsContainer");
+      const fullMapLink = document.getElementById("openFullGoogleMapsLink");
+      const embedContainer = document.getElementById("embedMapContainer");
+      const iframe = document.getElementById("googleMapIframe");
+      const previewLabel = document.getElementById("mapPreviewLabel");
+      const titleEl = document.getElementById("exploreSectionTitle");
+
+      const schema = CATEGORY_SCHEMA[state.activeCategory];
+      const isDiningOrCafe = state.activeCategory === "dining" || state.activeCategory === "cafe";
+      const hasOutdoorItems = state.filteredAll.some(item => item.distance !== "home");
+
+      titleEl.textContent = hasOutdoorItems 
+        ? `以「${state.locationLabel || "目前定位"}」搜尋附近店家 (${state.filteredAll.length})`
+        : `符合條件的行動任務清單 (${state.filteredAll.length})`;
+
+      const searchKeyword = state.selectedSubCategories.length === 1
+        ? state.selectedSubCategories[0]
+        : schema.label;
+
+      fullMapLink.href = buildGoogleMapsUrl(searchKeyword, isDiningOrCafe);
+
+      if (!hasOutdoorItems && state.filteredAll.length > 0) {
+        embedContainer.classList.add("hidden");
+      } else {
+        embedContainer.classList.remove("hidden");
+        const activeQuery = (state.activePreviewItem && state.activePreviewItem.mapQuery)
+          ? state.activePreviewItem.mapQuery
+          : searchKeyword;
+
+        iframe.src = buildEmbedMapUrl(activeQuery);
+        previewLabel.textContent = state.locationMode === "auto"
+          ? `GPS 周邊搜尋：${activeQuery}`
+          : `${state.locationLabel} 周邊搜尋：${activeQuery}`;
+      }
+
+      if (state.filteredAll.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-slate-400 text-xs sm:text-sm">
+            目前條件下無符合的預設項目，可點擊右上角「開啟完整 Google 地圖」直接搜尋你附近的店家！
+          </div>
+        `;
+        return;
+      }
+
+      const drawnIds = new Set(state.drawnHistory.map(d => d.id));
+
+      container.innerHTML = state.filteredAll.map((item, idx) => {
+        const isActive = state.activePreviewItem && state.activePreviewItem.id === item.id;
+        const isDrawn = drawnIds.has(item.id);
+        const isPlace = Boolean(item.mapQuery);
+        const costText = item.cost === 0 ? "免費" : `約 $${item.cost}`;
+        const gmapsUrl = isPlace ? buildGoogleMapsUrl(item.mapQuery, isDiningOrCafe) : "";
+
+        return `
+          <div onclick="${isPlace ? `focusPlaceOnMap('${item.id}')` : `openResultModalById('${item.id}')`}" 
+            class="p-4 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+              isActive && isPlace ? "bg-sky-50/70 border-l-4 border-l-sky-500" : "hover:bg-slate-50"
+            }">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${
+                  isActive && isPlace ? "bg-rose-500 text-white" : "bg-slate-200 text-slate-700"
+                }">
+                  ${idx + 1}
+                </span>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base truncate ${isDrawn ? 'text-orange-600' : ''}">
+                  ${item.name}
+                </h4>
+                ${isDrawn ? '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 text-[10px] font-bold shrink-0">已抽中</span>' : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs mb-1">
+                <span class="font-bold text-emerald-600">${costText}</span>
+                <span class="text-slate-300">·</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${item.subCategory}</span>
+                ${item.duration ? `<span class="text-slate-400">· 約 ${item.duration} 分</span>` : ''}
+              </div>
+
+              <p class="text-xs text-slate-500 line-clamp-1">💡 ${item.actionTip}</p>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              ${isPlace ? `
+                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                  class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 hover:border-sky-600 font-bold text-xs flex items-center gap-1 transition shadow-2xs">
+                  <span>🧭</span>
+                  <span>搜附近</span>
+                </a>
+                <span class="text-[10px] text-slate-400">點卡片看地圖</span>
+              ` : `
+                <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">
+                  查看步驟
+                </span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function focusPlaceOnMap(itemId) {
+      const found = state.filteredAll.find(p => p.id === itemId);
+      if (!found) return;
+      state.activePreviewItem = found;
+      renderExploreSection();
+      showToast(`已在上方地圖搜尋：${found.name}`);
+    }
+
+    function openResultModalById(itemId) {
+      const found = state.filteredAll.find(p => p.id === itemId);
+      if (found) openResultModal(found);
+    }
+
+    function openResultModal(item) {
+      const modal = document.getElementById("resultModal");
+      const schema = CATEGORY_SCHEMA[item.category];
+      const theme = CATEGORY_THEME[item.category];
+      const isDiningOrCafe = item.category === "dining" || item.category === "cafe";
+
+      document.getElementById("modalTopBanner").className = `bg-gradient-to-r ${theme.btnGradient} px-6 py-4 text-white flex items-center justify-between`;
+      document.getElementById("modalCategoryBadge").textContent = `${schema.icon} ${schema.label}決定結果`;
+      document.getElementById("modalActivityName").textContent = item.name;
+      document.getElementById("modalSuggestion").textContent = item.actionTip;
+
+      const subMeta = document.getElementById("modalSubMeta");
+      const costLabel = item.cost === 0 ? "免費" : `約 $${item.cost}/人`;
+      subMeta.innerHTML = `
+        <span class="font-bold text-indigo-600">⏳ 約 ${item.duration} 分鐘</span>
+        <span>•</span>
+        <span class="font-bold text-emerald-600">${costLabel}</span>
+      `;
+
+      document.getElementById("modalTags").innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg ${theme.badgeBg} ${theme.badgeText} text-xs font-bold"># ${item.subCategory}</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">📍 ${state.locationLabel || "目前定位周邊"}</span>
+      `;
+
+      const locRow = document.getElementById("modalLocationRow");
+      const mapWrapper = document.getElementById("modalMapWrapper");
+
+      if (item.mapQuery) {
+        locRow.classList.remove("hidden");
+        document.getElementById("modalAddress").textContent = `將以「${state.locationLabel || "您的真實 GPS 座標"}」為中心搜尋附近店家`;
+        mapWrapper.classList.remove("hidden");
+        document.getElementById("modalMapLink").href = buildGoogleMapsUrl(item.mapQuery, isDiningOrCafe);
+      } else {
+        locRow.classList.add("hidden");
+        mapWrapper.classList.add("hidden");
+      }
+
+      const respinBtn = document.getElementById("modalRespinBtn");
+      const hint = document.getElementById("modalRemainingHint");
+      const rem = state.availablePool.length;
+
+      if (rem === 0) {
+        respinBtn.disabled = true;
+        respinBtn.textContent = "已無其他選項";
+        hint.textContent = "符合條件的項目已全部抽過一輪囉！";
+      } else {
+        respinBtn.disabled = false;
+        respinBtn.textContent = `🔄 再轉一次 (${rem})`;
+        hint.textContent = `重轉將排除已抽過的項目（本輪還剩 ${rem} 項）`;
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function previewChosenOnEmbedMap() {
+      closeResultModal();
+      if (state.currentDrawn) {
+        focusPlaceOnMap(state.currentDrawn.id);
+        document.getElementById("googleMapIframe").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function closeResultModal() {
+      document.getElementById("resultModal").classList.add("hidden");
+    }
+
+    function respinFromModal() {
+      closeResultModal();
+      setTimeout(() => {
+        spinWheel();
+      }, 180);
+    }
+
+    function renderHistory() {
+      const section = document.getElementById("historySection");
+      const container = document.getElementById("historyTags");
+      const countEl = document.getElementById("historyCount");
+
+      if (state.drawnHistory.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      countEl.textContent = `${state.drawnHistory.length} 項`;
+      container.innerHTML = state.drawnHistory.map(item => `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-medium line-through decoration-slate-400">
+          ${item.name}
+        </span>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 10. 高精準度 GPS 定位
+    // =========================================================================
+    function requestLocation(manualClick = false) {
+      const geoText = document.getElementById("geoText");
+      const geoIcon = document.getElementById("geoIcon");
+      const errorDetail = document.getElementById("geoErrorDetail");
+
+      if (!("geolocation" in navigator) || window.isSecureContext === false) {
+        applyFallbackDefault("目前環境不支援自動 GPS 定位，已先設為預設區域（新北市中和區），您也可點擊「手動區域」修改。", manualClick);
+        return;
+      }
+
+      geoIcon.textContent = "⏳";
+      geoText.textContent = "高精準定位中...";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.userCoords = {
+            lat: pos.coords.latitude.toFixed(5),
+            lng: pos.coords.longitude.toFixed(5)
+          };
+          state.locationMode = "auto";
+          state.locationLabel = `GPS (${Number(state.userCoords.lat).toFixed(2)}, ${Number(state.userCoords.lng).toFixed(2)})`;
+          geoIcon.textContent = "✅";
+          geoText.textContent = state.locationLabel;
+          errorDetail.textContent = `✅ 已成功取得您的真實 GPS 座標（${state.userCoords.lat}, ${state.userCoords.lng}）。`;
+          renderExploreSection();
+          if (manualClick) {
+            showToast("GPS 定位成功！地圖已切換至您目前所在位置");
+          }
+        },
+        (error) => {
+          const reason = error.code === error.PERMISSION_DENIED
+            ? "定位權限遭拒絕。"
+            : "無法取得自動 GPS 訊號。";
+          applyFallbackDefault(`${reason} 系統已暫設為預設區域（新北市中和區），您也可點擊「手動區域」輸入所在捷運站或路名！`, manualClick);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function applyFallbackDefault(detailMessage, showModal = false) {
+      const geoText = document.getElementById("geoText");
+      const geoIcon = document.getElementById("geoIcon");
+      const errorDetail = document.getElementById("geoErrorDetail");
+
+      if (state.locationMode !== "manual_coords" && state.locationMode !== "manual_keyword") {
+        state.userCoords = { lat: "24.99990", lng: "121.49880" };
+        state.locationMode = "fallback_default";
+        state.locationLabel = "新北市中和區";
+        geoIcon.textContent = "📌";
+        geoText.textContent = "中和區(點我改)";
+      }
+
+      errorDetail.textContent = detailMessage;
+      renderExploreSection();
+      if (showModal) {
+        showToast("自動定位受限，已為您開啟手動區域設定");
+        openLocationFallbackModal();
+      }
+    }
+
+    function openLocationFallbackModal() {
+      document.getElementById("locationModal").classList.remove("hidden");
+    }
+
+    function closeLocationFallbackModal() {
+      document.getElementById("locationModal").classList.add("hidden");
+    }
+
+    function applyManualLocation(label, lat, lng) {
+      state.userCoords = { lat: lat.toFixed(5), lng: lng.toFixed(5) };
+      state.locationMode = "manual_coords";
+      state.locationLabel = label;
+
+      document.getElementById("geoIcon").textContent = "📌";
+      document.getElementById("geoText").textContent = label;
+      closeLocationFallbackModal();
+      renderExploreSection();
+      showToast(`已手動設定位置為「${label}」`);
+    }
+
+    function saveCustomPlaceKeyword() {
+      const input = document.getElementById("customPlaceInput");
+      const keyword = input.value.trim();
+      if (!keyword) {
+        showToast("請先輸入地標、捷運站或路名喔！");
+        return;
+      }
+      state.locationMode = "manual_keyword";
+      state.locationLabel = keyword;
+
+      document.getElementById("geoIcon").textContent = "📌";
+      document.getElementById("geoText").textContent = keyword;
+      closeLocationFallbackModal();
+      renderExploreSection();
+      showToast(`已套用自訂地標「${keyword}」，地圖將直接搜尋該地附近店家！`);
+    }
+
+    function retryGpsFromModal() {
+      closeLocationFallbackModal();
+      state.locationMode = "auto";
+      state.locationLabel = "";
+      requestLocation(true);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
